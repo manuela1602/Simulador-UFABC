@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador UFABC — CR, CAIK &amp; Catálogo</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & DARK PURPLE-VIOLET THEME
+       ========================================================================== */
+    :root {
+      --bg-primary: #0D0716;
+      --bg-secondary: #140A24;
+      --bg-elevated: #1C0F33;
+      --bg-input: #090411;
+      --bg-hover: rgba(124, 58, 237, 0.14);
+
+      --border-soft: rgba(167, 139, 250, 0.20);
+      --border-accent: rgba(192, 38, 211, 0.50);
+
+      --text-main: #F8F5FF;
+      --text-muted: #C4B5FD;
+      --text-dim: #8E7CC3;
+
+      --accent-violet: #7C3AED;
+      --accent-violet-bright: #9333EA;
+      --accent-magenta: #C026D3;
+      --accent-pink: #E879F9;
+
+      --ok-bg: rgba(16, 185, 129, 0.16);
+      --ok-border: rgba(52, 211, 153, 0.42);
+      --ok-text: #6EE7B7;
+
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --warn-border: rgba(251, 191, 36, 0.42);
+      --warn-text: #FCD34D;
+
+      --danger-bg: rgba(225, 29, 72, 0.18);
+      --danger-border: rgba(251, 113, 133, 0.45);
+      --danger-text: #FDA4AF;
+
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 14px 36px rgba(4, 2, 10, 0.72);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-primary);
+      background-image:
+        radial-gradient(circle at 12% 4%, rgba(124, 58, 237, 0.24), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(192, 38, 211, 0.18), transparent 34%),
+        radial-gradient(circle at 50% 100%, rgba(76, 29, 149, 0.20), transparent 48%);
+      color: var(--text-main);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 0 24px;
+      }
+    }
+
+    /* ==========================================================================
+       HEADER & NAVIGATION
+       ========================================================================== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(13, 7, 22, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--accent-violet), var(--accent-magenta));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: #FFFFFF;
+      box-shadow: 0 8px 22px rgba(124, 58, 237, 0.4);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.08rem, 2.2vw, 1.42rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       CONTROLS (BUTTONS, INPUTS, SELECTS)
+       ========================================================================== */
+    button, input, select {
+      font-family: inherit;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--border-accent);
+      background: #271547;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-violet), var(--accent-magenta));
+      border-color: rgba(248, 245, 255, 0.25);
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(192, 38, 211, 0.28);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      border-color: rgba(248, 245, 255, 0.45);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      border-radius: 7px;
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .btn-danger:hover {
+      background: rgba(225, 29, 72, 0.32);
+    }
+
+    .input, .select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.84rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--accent-magenta);
+      box-shadow: 0 0 0 3px rgba(192, 38, 211, 0.18);
+    }
+
+    .input-compact, .select-compact {
+      padding: 5px 8px;
+      font-size: 0.79rem;
+      border-radius: 7px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    /* ==========================================================================
+       LAYOUT & CARDS
+       ========================================================================== */
+    main {
+      padding: 22px 0 52px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .card {
+      background: linear-gradient(160deg, rgba(28, 15, 51, 0.92), rgba(20, 10, 36, 0.97));
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 22px;
+      }
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .kicker {
+      display: block;
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-pink);
+    }
+
+    .section-title {
+      margin: 2px 0 0;
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .section-sub {
+      margin: 3px 0 0;
+      font-size: 0.81rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       BASE HISTÓRICA & TABELA DE CONCEITOS
+       ========================================================================== */
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 980px) {
+      .top-grid {
+        grid-template-columns: 1.85fr 1fr;
+      }
+    }
+
+    .base-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+    }
+
+    .base-footer-bar {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .base-footer-bar strong {
+      color: var(--text-main);
+    }
+
+    .concepts-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    .concepts-table th, .concepts-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(167, 139, 250, 0.14);
+      text-align: left;
+    }
+
+    .concepts-table th {
+      color: var(--text-dim);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+    }
+
+    .concepts-hint {
+      margin-top: 8px;
+      font-size: 0.74rem;
+      color: var(--text-dim);
+    }
+
+    /* ==========================================================================
+       5 KPI CARDS & PROGRESS BAR
+       ========================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-box {
+      background: linear-gradient(155deg, rgba(38, 20, 70, 0.9), rgba(16, 8, 30, 0.96));
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .kpi-label {
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kpi-val {
+      font-size: 1.58rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+    }
+
+    .kpi-desc {
+      font-size: 0.74rem;
+      color: var(--text-dim);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.67rem;
+      font-weight: 700;
+    }
+
+    .pill-ok {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .pill-warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .progress-card {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #1B0E32;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-violet), var(--accent-magenta));
+      transition: width 0.25s ease;
+    }
+
+    /* ==========================================================================
+       TABLES & BADGES
+       ========================================================================== */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      background: rgba(9, 4, 17, 0.75);
+    }
+
+    table.sim-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 840px;
+      font-size: 0.81rem;
+    }
+
+    table.sim-table th {
+      background: #1E1038;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 10px 9px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-soft);
+      position: sticky;
+      top: 0;
+    }
+
+    table.sim-table td {
+      padding: 8px 9px;
+      border-bottom: 1px solid rgba(167, 139, 250, 0.12);
+      vertical-align: middle;
+    }
+
+    table.sim-table tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      border: 1px solid var(--border-soft);
+      background: rgba(124, 58, 237, 0.18);
+      color: var(--text-main);
+    }
+
+    .badge-OBR {
+      background: rgba(192, 38, 211, 0.22);
+      border-color: rgba(232, 121, 249, 0.45);
+      color: #F5D0FE;
+    }
+
+    .badge-OL {
+      background: rgba(124, 58, 237, 0.24);
+      border-color: rgba(167, 139, 250, 0.45);
+      color: #DDD6FE;
+    }
+
+    .badge-LIV {
+      background: rgba(59, 130, 246, 0.18);
+      border-color: rgba(96, 165, 250, 0.4);
+      color: #BFDBFE;
+    }
+
+    .badge-EXT {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.4);
+      color: #A7F3D0;
+    }
+
+    .badge-ATC {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(251, 191, 36, 0.4);
+      color: #FDE68A;
+    }
+
+    /* Consolidated closing block inside table */
+    .summary-row td {
+      background: #1B0E33;
+      font-weight: 700;
+      color: #FFFFFF;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .closing-highlight td {
+      background: linear-gradient(90deg, rgba(124, 58, 237, 0.28), rgba(192, 38, 211, 0.22));
+      font-weight: 800;
+      color: #FFFFFF;
+      border-top: 2px solid var(--border-accent);
+      border-bottom: 2px solid var(--border-accent);
+    }
+
+    .legend-note {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid rgba(167, 139, 250, 0.14);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       CATALOG & CUSTOM COURSE FORM
+       ========================================================================== */
+    .catalog-filters {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 760px) {
+      .catalog-filters {
+        grid-template-columns: 2fr 1fr 1fr auto;
+        align-items: end;
+      }
+    }
+
+    .custom-panel {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+    }
+
+    .custom-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .empty-msg {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--text-dim);
+      font-size: 0.84rem;
+    }
+
+    /* ==========================================================================
+       TOAST & FOOTER
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+    }
+
+    .toast {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #251347;
+      border: 1px solid var(--border-accent);
+      color: #FFFFFF;
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+    }
+
+    footer {
+      text-align: center;
+      padding: 22px 16px 36px;
+      font-size: 0.77rem;
+      color: var(--text-dim);
+      border-top: 1px solid rgba(167, 139, 250, 0.14);
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       HEADER
+       ======================================================================== -->
+  <header>
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">UF</div>
+        <div>
+          <h1>Simulador UFABC — CR, CAIK &amp; Catálogo</h1>
+          <p>Simulação em tempo real • Base histórica, catálogo de disciplinas, horas por categoria e fechamento (2.112h / 2.400h)</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-sm" onclick="exportStateJSON()">Exportar JSON</button>
+        <label class="btn btn-sm" style="cursor:pointer;">
+          Importar JSON
+          <input type="file" id="json-file-input" accept=".json,application/json" style="display:none;" onchange="importStateJSON(event)" />
+        </label>
+        <button type="button" class="btn btn-sm btn-danger" onclick="resetToDefault()">Resetar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ======================================================================
+         1. BASE HISTÓRICA EDITÁVEL & TABELA DE CONCEITOS
+         ====================================================================== -->
+    <section class="top-grid" aria-label="Base histórica e tabela de conceitos">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <span class="kicker">Histórico Acumulado</span>
+            <h2 class="section-title">Base Histórica Editável</h2>
+            <p class="section-sub">Ajuste os valores base do histórico; CH = Créditos × 12h. Tudo recalcula na hora.</p>
+          </div>
+        </div>
+
+        <div class="base-grid">
+          <div>
+            <label for="input-base-credits">Créditos Base</label>
+            <input type="number" id="input-base-credits" class="input" min="0" step="1" oninput="handleBaseChange()" />
+          </div>
+          <div>
+            <label for="input-base-points">Pontos Ponderados Base</label>
+            <input type="number" id="input-base-points" class="input" min="0" step="0.1" oninput="handleBaseChange()" />
+          </div>
+          <div>
+            <label for="input-base-ch">CH Integralizada Base (h)</label>
+            <input type="number" id="input-base-ch" class="input" min="0" step="12" oninput="handleBaseChange()" />
+          </div>
+          <div>
+            <label for="input-base-ch-req">CH Exigida Disciplinas (h)</label>
+            <input type="number" id="input-base-ch-req" class="input" min="1" step="12" oninput="handleBaseChange()" />
+          </div>
+          <div>
+            <label for="input-base-ca">CA Base</label>
+            <input type="number" id="input-base-ca" class="input" min="0" max="4" step="0.0001" oninput="handleBaseChange()" />
+          </div>
+        </div>
+
+        <div class="base-footer-bar">
+          <span>CR Base: <strong id="base-cr-calc">0,0000</strong></span>
+          <span>CP Base (Disciplinas): <strong id="base-cp-calc">0,0000</strong></span>
+          <span>Total Curricular BC&amp;T: <strong>2.400 h</strong> (2.112 h disciplinas + 240 h EXT + 48 h ATC)</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <span class="kicker">Escala Oficial</span>
+            <h2 class="section-title">Tabela de Conceitos</h2>
+          </div>
+        </div>
+
+        <table class="concepts-table">
+          <thead>
+            <tr>
+              <th>Conceito</th>
+              <th>Pontos</th>
+              <th>Aprova / CH</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>A</strong></td><td>4</td><td>Sim</td></tr>
+            <tr><td><strong>B</strong></td><td>3</td><td>Sim</td></tr>
+            <tr><td><strong>C</strong></td><td>2</td><td>Sim</td></tr>
+            <tr><td><strong>D</strong></td><td>1</td><td>Sim</td></tr>
+            <tr><td><strong>F</strong></td><td>0</td><td>Não (Reprov.)</td></tr>
+            <tr><td><strong>O</strong></td><td>0</td><td>Não (Freq.)</td></tr>
+            <tr><td><strong>E</strong></td><td>0</td><td>Não</td></tr>
+            <tr><td><em>(vazio)</em></td><td>—</td><td>Em simulação</td></tr>
+          </tbody>
+        </table>
+        <p class="concepts-hint">Marcar <strong>Aprovada</strong> ou escolher conceito <strong>A–D</strong> contabiliza horas na categoria correspondente.</p>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         2. 5 KPIs DINÂMICOS EM TEMPO REAL
+         ====================================================================== -->
+    <section class="card" aria-label="Indicadores em tempo real">
+      <div class="section-head">
+        <div>
+          <span class="kicker">Painel Dinâmico</span>
+          <h2 class="section-title">Indicadores em Tempo Real</h2>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <span class="kpi-label">CR Final Projetado</span>
+          <div class="kpi-val" id="kpi-cr">0,0000</div>
+          <div class="kpi-desc">Pontos / Créditos (Base + Conceitos)</div>
+        </div>
+
+        <div class="kpi-box">
+          <span class="kpi-label">CAIK Projetado <span id="pill-caik" class="pill pill-warn">Meta ≥ 2,0000</span></span>
+          <div class="kpi-val" id="kpi-caik">0,0000</div>
+          <div class="kpi-desc">Referência de colação: CAIK ≥ 2,0000</div>
+        </div>
+
+        <div class="kpi-box">
+          <span class="kpi-label">CH Integralizada</span>
+          <div class="kpi-val" id="kpi-ch-int">0 h</div>
+          <div class="kpi-desc" id="kpi-ch-int-sub">Disciplinas (OBR/OL/LIV)</div>
+        </div>
+
+        <div class="kpi-box">
+          <span class="kpi-label">CH Faltante</span>
+          <div class="kpi-val" id="kpi-ch-rem">0 h</div>
+          <div class="kpi-desc" id="kpi-ch-rem-sub">Restante nas disciplinas</div>
+        </div>
+
+        <div class="kpi-box">
+          <span class="kpi-label">CP Projetado <span id="pill-cp" class="pill pill-warn">Meta 1,0000</span></span>
+          <div class="kpi-val" id="kpi-cp">0,0000</div>
+          <div class="kpi-desc">CH Integralizada / CH Exigida (máx. 1,0000)</div>
+        </div>
+      </div>
+
+      <div class="progress-card">
+        <div class="progress-top">
+          <span>Progresso de Carga Horária (Total 2.400 h BC&amp;T)</span>
+          <strong id="total-2400-label">0% (0 h / 2.400 h)</strong>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="total-2400-bar"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         3. TABELA DE DISCIPLINAS PLANEJADAS / CURSADAS & FECHAMENTO
+         ====================================================================== -->
+    <section class="card" aria-label="Disciplinas planejadas e cursadas">
+      <div class="section-head">
+        <div>
+          <span class="kicker">Grade Simulada</span>
+          <h2 class="section-title">Disciplinas Planejadas / Cursadas</h2>
+          <p class="section-sub">Edite créditos, conceito (incluindo vazio), categoria ou status e veja o fechamento consolidado atualizar.</p>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="clearCoursesTable()">Limpar Grade</button>
+      </div>
+
+      <div class="table-scroll">
+        <table class="sim-table">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Disciplina</th>
+              <th>Categoria</th>
+              <th>Créditos</th>
+              <th>CH (h)</th>
+              <th>Conceito</th>
+              <th>Pts. Conc.</th>
+              <th>Pts. Pond.</th>
+              <th>Status</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="courses-tbody"></tbody>
+          <tfoot id="courses-tfoot"></tfoot>
+        </table>
+      </div>
+
+      <div class="legend-note">
+        <strong>Fechamento Consolidado (2.112 h em disciplinas / 2.400 h totais BC&amp;T):</strong>
+        A linha <em>Fechamento Complementar (OL/LIV)</em> calcula automaticamente quantas horas faltam para fechar os <strong>2.112 h</strong> exigidos em disciplinas (ou exibe 0 h quando a grade + base já atingem o alvo).
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         4. TABELA DE HORAS FALTANTES POR CATEGORIA (OBR, OL, LIV, EXT, ATC)
+         ====================================================================== -->
+    <section class="card" aria-label="Horas faltantes por categoria">
+      <div class="section-head">
+        <div>
+          <span class="kicker">Integralização por Eixo</span>
+          <h2 class="section-title">Horas Faltantes por Categoria</h2>
+          <p class="section-sub">Disciplinas marcadas como <strong>Aprovada</strong> contabilizam automaticamente; em <strong>EXT</strong> e <strong>ATC</strong>, edite as horas extras/concluídas manualmente.</p>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="sim-table" style="min-width: 720px;">
+          <thead>
+            <tr>
+              <th>Categoria</th>
+              <th>Descrição</th>
+              <th>Exigido (h)</th>
+              <th>Base Histórica (h)</th>
+              <th>Aprovadas / Manual (h)</th>
+              <th>Integralizado (h)</th>
+              <th>Faltante (h)</th>
+            </tr>
+          </thead>
+          <tbody id="category-hours-tbody"></tbody>
+          <tfoot id="category-hours-tfoot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         5. CATÁLOGO DE DISCIPLINAS UFABC & ADICIONAR NOVA DISCIPLINA
+         ====================================================================== -->
+    <section class="card" aria-label="Catálogo de disciplinas UFABC">
+      <div class="section-head">
+        <div>
+          <span class="kicker">Componentes Curriculares</span>
+          <h2 class="section-title">Catálogo de Disciplinas UFABC</h2>
+          <p class="section-sub">Busque por código ou nome, filtre por categoria ou eixo e adicione à sua simulação.</p>
+        </div>
+        <span id="catalog-results-label" style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">0 disciplinas</span>
+      </div>
+
+      <div class="catalog-filters">
+        <div>
+          <label for="filter-search">Buscar (código ou nome)</label>
+          <input type="search" id="filter-search" class="input" placeholder="Ex.: BCJ0203, Eletromagnéticos, Aerodinâmica, NHT5004..." oninput="renderCatalog()" />
+        </div>
+        <div>
+          <label for="filter-cat">Categoria</label>
+          <select id="filter-cat" class="select" onchange="renderCatalog()">
+            <option value="ALL">Todas</option>
+            <option value="OBR">OBR — Obrigatória</option>
+            <option value="OL">OL — Opção Limitada</option>
+            <option value="LIV">LIV — Livre Escolha</option>
+            <option value="EXT">EXT — Extensão</option>
+          </select>
+        </div>
+        <div>
+          <label for="filter-area">Eixo / Área</label>
+          <select id="filter-area" class="select" onchange="renderCatalog()">
+            <option value="ALL">Todas</option>
+            <option value="BC&T">BC&amp;T</option>
+            <option value="Engenharias / Aeroespacial">Engenharias / Aeroespacial</option>
+            <option value="Humanidades / NHT">Humanidades / NHT</option>
+          </select>
+        </div>
+        <div>
+          <button type="button" class="btn" onclick="resetCatalogFilters()">Limpar Filtros</button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="sim-table" style="min-width: 780px;">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Disciplina</th>
+              <th>TPI</th>
+              <th>Créd.</th>
+              <th>CH (h)</th>
+              <th>Cat.</th>
+              <th>Eixo</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="catalog-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Formulário para adicionar nova disciplina personalizada -->
+      <div class="custom-panel">
+        <div style="margin-bottom:10px;">
+          <strong style="font-size:0.9rem;">Adicionar Nova Disciplina Personalizada</strong>
+          <p style="margin:2px 0 0; font-size:0.76rem; color:var(--text-muted);">
+            Insira qualquer código, nome, créditos, categoria e conceito inicial (opcional).
+          </p>
+        </div>
+
+        <form onsubmit="handleAddCustomCourse(event)" class="custom-grid">
+          <div>
+            <label for="new-code">Código</label>
+            <input type="text" id="new-code" class="input" placeholder="Ex.: ESZS012-17" required />
+          </div>
+          <div style="grid-column: span 2;">
+            <label for="new-name">Nome da Disciplina</label>
+            <input type="text" id="new-name" class="input" placeholder="Ex.: Mecânica do Voo I" required />
+          </div>
+          <div>
+            <label for="new-credits">Créditos</label>
+            <input type="number" id="new-credits" class="input" min="0" max="20" step="1" value="4" required />
+          </div>
+          <div>
+            <label for="new-cat">Categoria</label>
+            <select id="new-cat" class="select">
+              <option value="OBR">OBR</option>
+              <option value="OL">OL</option>
+              <option value="LIV" selected>LIV</option>
+              <option value="EXT">EXT</option>
+            </select>
+          </div>
+          <div>
+            <label for="new-concept">Conceito</label>
+            <select id="new-concept" class="select">
+              <option value="" selected>(vazio)</option>
+              <option value="A">A (4)</option>
+              <option value="B">B (3)</option>
+              <option value="C">C (2)</option>
+              <option value="D">D (1)</option>
+              <option value="F">F (0)</option>
+              <option value="O">O (0)</option>
+              <option value="E">E (0)</option>
+            </select>
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">+ Adicionar</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Simulador UFABC — CR, CAIK &amp; Catálogo • Dados salvos automaticamente em <code>localStorage</code> com suporte a JSON.
+  </footer>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script>
+    /* ========================================================================
+       CONSTANTS & UFABC COURSE CATALOG
+       ======================================================================== */
+    const STORAGE_KEY = 'simulador_ufabc_cr_caik_catalogo_v1';
+
+    const CONCEPT_MAP = {
+      A: 4,
+      B: 3,
+      C: 2,
+      D: 1,
+      F: 0,
+      O: 0,
+      E: 0
+    };
+
+    const APPROVED_SET = new Set(['A', 'B', 'C', 'D']);
+    const FAILED_SET = new Set(['F', 'O', 'E']);
+
+    const CATEGORY_META = [
+      { key: 'OBR', label: 'Obrigatórias', required: 1008, baseDefault: 840, manualDefault: 0, isManual: false },
+      { key: 'OL', label: 'Opções Limitadas', required: 384, baseDefault: 120, manualDefault: 0, isManual: false },
+      { key: 'LIV', label: 'Livres Escolhas', required: 720, baseDefault: 0, manualDefault: 0, isManual: false },
+      { key: 'EXT', label: 'Atividades Extensionistas', required: 240, baseDefault: 360, manualDefault: 0, isManual: true },
+      { key: 'ATC', label: 'Atividades Complementares', required: 48, baseDefault: 0, manualDefault: 0, isManual: true }
+    ];
+
+    const UFABC_CATALOG = [
+      // BC&T Obrigatórias & Núcleo Básico
+      { code: 'BIS0003-15', name: 'Bases Matemáticas', tpi: '4-0-4', credits: 4, category: 'OBR', area: 'BC&T' },
+      { code: 'BIS0005-15', name: 'Bases Computacionais da Ciência', tpi: '0-2-2', credits: 2, category: 'OBR', area: 'BC&T' },
+      { code: 'BCS0001-15', name: 'Base Experimental das Ciências Naturais', tpi: '0-3-3', credits: 3, category: 'OBR', area: 'BC&T' },
+      { code: 'BIK0102-15', name: 'Estrutura da Matéria', tpi: '3-0-3', credits: 3, category: 'OBR', area: 'BC&T' },
+      { code: 'BIL0304-15', name: 'Evolução e Diversificação da Vida na Terra', tpi: '3-0-3', credits: 3, category: 'OBR', area: 'BC&T' },
+      { code: 'BIR0004-15', name: 'Bases Epistemológicas da Ciência Moderna', tpi: '3-0-3', credits: 3, category: 'OBR', area: 'BC&T' },
+      { code: 'BCL0306-15', name: 'Biodiversidade: Interações entre Organismos e Ambiente', tpi: '3-0-3', credits: 3, category: 'OBR', area: 'BC&T' },
+      { code: 'BCM0504-15', name: 'Natureza da Informação', tpi: '3-0-3', credits: 3, category: 'OBR', area: 'BC&T' },
+      { code: 'BCN0402-15', name: 'Funções de Uma Variável', tpi: '4-0-4', credits: 4, category: 'OBR', area: 'BC&T' },
+      { code: 'BCN0404-15', name: 'Geometria Analítica', tpi: '3-0-3', credits: 3, category: 'OBR', area: 'BC&T' },
+      { code: 'BCJ0204-15', name: 'Fenômenos Mecânicos', tpi: '5-0-5', credits: 5, category: 'OBR', area: 'BC&T' },
+      { code: 'BCJ0205-15', name: 'Fenômenos Térmicos', tpi: '4-0-4', credits: 4, category: 'OBR', area: 'BC&T' },
+      { code: 'BCL0307-15', name: 'Transformações Químicas', tpi: '3-2-5', credits: 5, category: 'OBR', area: 'BC&T' },
+      { code: 'BCM0505-22', name: 'Processamento da Informação', tpi: '2-2-4', credits: 4, category: 'OBR', area: 'BC&T' },
+      { code: 'BCN0407-15', name: 'Funções de Várias Variáveis', tpi: '4-0-4', credits: 4, category: 'OBR', area: 'BC&T' },
+      { code: 'BCJ0203-15', name: 'Fenômenos Eletromagnéticos', tpi: '3-2-5', credits: 5, category: 'OBR', area: 'BC&T' },
+      { code: 'BCM0506-15', name: 'Comunicação e Redes', tpi: '2-1-3', credits: 3, category: 'OBR', area: 'BC&T' },
+      { code: 'BCL0308-15', name: 'Bioquímica: Estrutura, Propriedades e Funções de Biomoléculas', tpi: '3-2-5', credits: 5, category: 'OBR', area: 'BC&T' },
+      { code: 'BIN0406-15', name: 'Introdução à Probabilidade e à Estatística', tpi: '3-0-3', credits: 3, category: 'OBR', area: 'BC&T' },
+      { code: 'BIQ0602-15', name: 'Estrutura e Dinâmica Social', tpi: '3-0-3', credits: 3, category: 'OBR', area: 'Humanidades / NHT' },
+      { code: 'BIR0603-15', name: 'Ciência, Tecnologia e Sociedade', tpi: '3-0-3', credits: 3, category: 'OBR', area: 'Humanidades / NHT' },
+      { code: 'BCN0405-15', name: 'Introdução às Equações Diferenciais Ordinárias', tpi: '4-0-4', credits: 4, category: 'OBR', area: 'BC&T' },
+      { code: 'BCK0103-15', name: 'Física Quântica', tpi: '3-0-3', credits: 3, category: 'OBR', area: 'BC&T' },
+      { code: 'BCS0002-15', name: 'Projeto Dirigido', tpi: '0-2-2', credits: 2, category: 'OBR', area: 'BC&T' },
+      { code: 'BCS0002-25', name: 'Projeto Dirigido (Matriz 25)', tpi: '0-2-2', credits: 2, category: 'OBR', area: 'BC&T' },
+
+      // Opções Limitadas & Livres do BC&T
+      { code: 'MCTB001-17', name: 'Álgebra Linear', tpi: '4-2-6', credits: 6, category: 'OL', area: 'BC&T' },
+      { code: 'BCN0406-15', name: 'Cálculo Numérico', tpi: '3-0-3', credits: 3, category: 'OL', area: 'BC&T' },
+      { code: 'BCN0403-15', name: 'Cálculo Vetorial e Tensorial', tpi: '4-0-4', credits: 4, category: 'LIV', area: 'BC&T' },
+      { code: 'ESAU010-23', name: 'Cartografia e Geoprocessamento', tpi: '2-2-4', credits: 4, category: 'OL', area: 'Engenharias / Aeroespacial' },
+      { code: 'ESAU021-17', name: 'Transporte e Mobilidade Urbana', tpi: '3-1-4', credits: 4, category: 'LIV', area: 'Engenharias / Aeroespacial' },
+      { code: 'ESTU037-17', name: 'Sistemas de Tratamento de Água', tpi: '3-0-3', credits: 3, category: 'OL', area: 'Engenharias / Aeroespacial' },
+      { code: 'ESAE002-23', name: 'Desenho Universal e Tecnologia Assistiva', tpi: '2-0-2', credits: 2, category: 'OL', area: 'Engenharias / Aeroespacial' },
+
+      // Humanidades / Interdisciplinares (NHT / ESZ / ESZE)
+      { code: 'NHT5004-15', name: 'Educação Científica, Sociedade e Cultura', tpi: '4-0-4', credits: 4, category: 'LIV', area: 'Humanidades / NHT' },
+      { code: 'NHT5011-15', name: 'Metodologia e Escrita Científica', tpi: '2-1-3', credits: 3, category: 'LIV', area: 'Humanidades / NHT' },
+      { code: 'NHT5009-15', name: 'História da Ciência e da Tecnologia', tpi: '3-0-3', credits: 3, category: 'LIV', area: 'Humanidades / NHT' },
+      { code: 'ESZ1027-17', name: 'Informação e Sociedade', tpi: '3-0-3', credits: 3, category: 'LIV', area: 'Humanidades / NHT' },
+      { code: 'ESZE031-17', name: 'Economia da Energia', tpi: '3-0-3', credits: 3, category: 'LIV', area: 'Humanidades / NHT' },
+      { code: 'ESZ0009-17', name: 'Empreendedorismo e Inovação', tpi: '2-0-2', credits: 2, category: 'LIV', area: 'Humanidades / NHT' },
+
+      // Engenharias & Aeroespacial
+      { code: 'ESTO005-17', name: 'Introdução às Engenharias', tpi: '2-0-2', credits: 2, category: 'OL', area: 'Engenharias / Aeroespacial' },
+      { code: 'ESTO006-17', name: 'Materiais e Suas Propriedades', tpi: '3-1-4', credits: 4, category: 'OL', area: 'Engenharias / Aeroespacial' },
+      { code: 'ESTO008-17', name: 'Mecânica dos Sólidos I', tpi: '3-1-4', credits: 4, category: 'OL', area: 'Engenharias / Aeroespacial' },
+      { code: 'ESTO011-17', name: 'Fundamentos de Desenho Técnico', tpi: '0-2-2', credits: 2, category: 'OL', area: 'Engenharias / Aeroespacial' },
+      { code: 'ESTO017-17', name: 'Métodos Experimentais em Engenharia', tpi: '2-2-4', credits: 4, category: 'OL', area: 'Engenharias / Aeroespacial' },
+      { code: 'ESTM005-17', name: 'Introdução aos Processos de Fabricação', tpi: '2-1-3', credits: 3, category: 'OL', area: 'Engenharias / Aeroespacial' },
+      { code: 'ESTM006-17', name: 'Materiais Poliméricos', tpi: '3-1-4', credits: 4, category: 'OL', area: 'Engenharias / Aeroespacial' },
+      { code: 'ESTM009-17', name: 'Materiais Compósitos', tpi: '3-1-4', credits: 4, category: 'LIV', area: 'Engenharias / Aeroespacial' },
+      { code: 'ESMA002-23', name: 'Inovações para Engenharia', tpi: '0-2-2', credits: 2, category: 'OL', area: 'Engenharias / Aeroespacial' },
+      { code: 'ESTO003-17', name: 'Circuitos Elétricos e Fotônica', tpi: '3-1-4', credits: 4, category: 'LIV', area: 'Engenharias / Aeroespacial' },
+      { code: 'ESTO015-17', name: 'Termodinâmica Aplicada', tpi: '3-1-4', credits: 4, category: 'LIV', area: 'Engenharias / Aeroespacial' },
+      { code: 'ESTO016-17', name: 'Fenômenos de Transporte', tpi: '3-1-4', credits: 4, category: 'LIV', area: 'Engenharias / Aeroespacial' },
+      { code: 'ESTS003-17', name: 'Introdução à Aeronáutica', tpi: '4-0-4', credits: 4, category: 'LIV', area: 'Engenharias / Aeroespacial' },
+      { code: 'ESZS004-17', name: 'Aerodinâmica I', tpi: '3-1-4', credits: 4, category: 'LIV', area: 'Engenharias / Aeroespacial' },
+      { code: 'ESZS012-17', name: 'Mecânica do Voo I', tpi: '3-1-4', credits: 4, category: 'LIV', area: 'Engenharias / Aeroespacial' },
+      { code: 'ESZS029-17', name: 'Dinâmica Orbital', tpi: '3-1-4', credits: 4, category: 'LIV', area: 'Engenharias / Aeroespacial' },
+      { code: 'ESZS020-17', name: 'Sistemas de Propulsão I', tpi: '3-1-4', credits: 4, category: 'LIV', area: 'Engenharias / Aeroespacial' },
+      { code: 'ESZS021-17', name: 'Sistemas de Propulsão II', tpi: '3-1-4', credits: 4, category: 'LIV', area: 'Engenharias / Aeroespacial' },
+      { code: 'ESTA007-17', name: 'Sistemas de Controle I', tpi: '3-1-4', credits: 4, category: 'LIV', area: 'Engenharias / Aeroespacial' },
+      { code: 'ESTA008-17', name: 'Sistemas de Controle II', tpi: '3-1-4', credits: 4, category: 'LIV', area: 'Engenharias / Aeroespacial' },
+
+      // Extensão
+      { code: 'BCS0004-25', name: 'Práticas Extensionistas em Letramento Digital', tpi: '0-2-4', credits: 4, category: 'EXT', area: 'BC&T' },
+      { code: 'BCS0003-25', name: 'Práticas Extensionistas em Gênero, Diversidade e Raça', tpi: '0-1-2', credits: 2, category: 'EXT', area: 'Humanidades / NHT' }
+    ];
+
+    /* ========================================================================
+       DEFAULT STATE & STORAGE
+       ======================================================================== */
+    function getDefaultState() {
+      return {
+        base: {
+          credits: 109,
+          points: 129,
+          ch: 828,
+          chRequired: 2112,
+          ca: 1.5
+        },
+        categoryBase: {
+          OBR: 840,
+          OL: 120,
+          LIV: 0,
+          EXT: 360,
+          ATC: 0
+        },
+        categoryManual: {
+          EXT: 0,
+          ATC: 0
+        },
+        courses: [
+          { id: 'c_1', code: 'BCK0103-15', name: 'Física Quântica', category: 'OBR', credits: 3, concept: '', status: 'Planejada' },
+          { id: 'c_2', code: 'NHT5004-15', name: 'Educação Científica, Sociedade e Cultura', category: 'LIV', credits: 4, concept: '', status: 'Planejada' },
+          { id: 'c_3', code: 'ESMA002-23', name: 'Inovações para Engenharia', category: 'OL', credits: 2, concept: '', status: 'Planejada' },
+          { id: 'c_4', code: 'ESTO008-17', name: 'Mecânica dos Sólidos I', category: 'OL', credits: 4, concept: '', status: 'Planejada' },
+          { id: 'c_5', code: 'BCN0405-15', name: 'Introdução às Equações Diferenciais Ordinárias', category: 'OBR', credits: 4, concept: '', status: 'Planejada' },
+          { id: 'c_6', code: 'BCJ0203-15', name: 'Fenômenos Eletromagnéticos', category: 'OBR', credits: 5, concept: '', status: 'Planejada' },
+          { id: 'c_7', code: 'BCS0002-15', name: 'Projeto Dirigido', category: 'OBR', credits: 2, concept: '', status: 'Planejada' }
+        ]
+      };
+    }
+
+    function sanitizeState(raw) {
+      const def = getDefaultState();
+      const s = raw && typeof raw === 'object' ? raw : {};
+      return {
+        base: {
+          credits: Math.max(0, Number(s.base?.credits ?? def.base.credits) || 0),
+          points: Math.max(0, Number(s.base?.points ?? def.base.points) || 0),
+          ch: Math.max(0, Number(s.base?.ch ?? def.base.ch) || 0),
+          chRequired: Math.max(1, Number(s.base?.chRequired ?? def.base.chRequired) || 2112),
+          ca: Math.max(0, Number(s.base?.ca ?? def.base.ca) || 0)
+        },
+        categoryBase: {
+          OBR: Math.max(0, Number(s.categoryBase?.OBR ?? def.categoryBase.OBR) || 0),
+          OL: Math.max(0, Number(s.categoryBase?.OL ?? def.categoryBase.OL) || 0),
+          LIV: Math.max(0, Number(s.categoryBase?.LIV ?? def.categoryBase.LIV) || 0),
+          EXT: Math.max(0, Number(s.categoryBase?.EXT ?? def.categoryBase.EXT) || 0),
+          ATC: Math.max(0, Number(s.categoryBase?.ATC ?? def.categoryBase.ATC) || 0)
+        },
+        categoryManual: {
+          EXT: Math.max(0, Number(s.categoryManual?.EXT ?? def.categoryManual.EXT) || 0),
+          ATC: Math.max(0, Number(s.categoryManual?.ATC ?? def.categoryManual.ATC) || 0)
+        },
+        courses: Array.isArray(s.courses) ? s.courses : def.courses
+      };
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return getDefaultState();
+        return sanitizeState(JSON.parse(saved));
+      } catch (err) {
+        console.error('Falha ao ler localStorage:', err);
+        return getDefaultState();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Falha ao salvar no localStorage:', err);
+        showToast('Não foi possível salvar no localStorage.');
+      }
+    }
+
+    /* ========================================================================
+       HELPERS & TOAST
+       ======================================================================== */
+    function formatDecimal(num, places = 4) {
+      if (!Number.isFinite(num)) return '0,' + '0'.repeat(places);
+      return num.toFixed(places).replace('.', ',');
+    }
+
+    function escapeHTML(value = '') {
+      return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.22s ease';
+        setTimeout(() => el.remove(), 240);
+      }, 2400);
+    }
+
+    function isCourseApproved(course) {
+      const hasValidConcept = Object.prototype.hasOwnProperty.call(CONCEPT_MAP, course.concept);
+      return course.status === 'Aprovada' || (hasValidConcept && APPROVED_SET.has(course.concept));
+    }
+
+    /* ========================================================================
+       BASE INPUTS & CALCULATIONS
+       ======================================================================== */
+    function syncBaseInputs() {
+      document.getElementById('input-base-credits').value = state.base.credits;
+      document.getElementById('input-base-points').value = state.base.points;
+      document.getElementById('input-base-ch').value = state.base.ch;
+      document.getElementById('input-base-ch-req').value = state.base.chRequired;
+      document.getElementById('input-base-ca').value = state.base.ca;
+    }
+
+    function handleBaseChange() {
+      state.base.credits = Math.max(0, Number(document.getElementById('input-base-credits').value) || 0);
+      state.base.points = Math.max(0, Number(document.getElementById('input-base-points').value) || 0);
+      state.base.ch = Math.max(0, Number(document.getElementById('input-base-ch').value) || 0);
+      state.base.chRequired = Math.max(1, Number(document.getElementById('input-base-ch-req').value) || 2112);
+      state.base.ca = Math.max(0, Number(document.getElementById('input-base-ca').value) || 0);
+      saveState();
+      recalculateAll();
+    }
+
+    function computeCalculations() {
+      let simCreditsTotal = 0;
+      let simCHTotal = 0;
+      let simCreditsWithConcept = 0;
+      let simPointsTotal = 0;
+      let simApprovedDisciplinesCH = 0;
+      let approvedCount = 0;
+
+      const approvedByCat = { OBR: 0, OL: 0, LIV: 0, EXT: 0, ATC: 0 };
+
+      const perCourse = state.courses.map(course => {
+        const credits = Math.max(0, Number(course.credits) || 0);
+        const ch = credits * 12;
+        const concept = course.concept || '';
+        const hasConcept = Object.prototype.hasOwnProperty.call(CONCEPT_MAP, concept);
+        const conceptPts = hasConcept ? CONCEPT_MAP[concept] : null;
+        const weightedPts = hasConcept ? credits * conceptPts : null;
+        const approved = isCourseApproved(course);
+
+        simCreditsTotal += credits;
+        simCHTotal += ch;
+
+        if (hasConcept) {
+          simCreditsWithConcept += credits;
+          simPointsTotal += weightedPts;
+        }
+
+        if (approved) {
+          approvedCount += 1;
+          const cat = course.category || 'LIV';
+          if (Object.prototype.hasOwnProperty.call(approvedByCat, cat)) {
+            approvedByCat[cat] += ch;
+          }
+          if (cat === 'OBR' || cat === 'OL' || cat === 'LIV') {
+            simApprovedDisciplinesCH += ch;
+          }
+        }
+
+        return {
+          id: course.id,
+          credits,
+          ch,
+          hasConcept,
+          conceptPts,
+          weightedPts,
+          approved
+        };
+      });
+
+      const totalCreditsCR = state.base.credits + simCreditsWithConcept;
+      const totalPointsCR = state.base.points + simPointsTotal;
+      const crProjected = totalCreditsCR > 0 ? totalPointsCR / totalCreditsCR : 0;
+
+      const chIntegralizedDisc = state.base.ch + simApprovedDisciplinesCH;
+      const chRemainingDisc = Math.max(0, state.base.chRequired - chIntegralizedDisc);
+      const cpProjected = Math.min(1, chIntegralizedDisc / state.base.chRequired);
+
+      const caProjected =
+        totalCreditsCR > 0
+          ? (state.base.ca * state.base.credits + simPointsTotal) / totalCreditsCR
+          : state.base.ca;
+
+      const caikProjected = (crProjected * 0.45 + caProjected * 0.35 + cpProjected * 2.0 * 0.2) * 1.18;
+
+      const baseCR = state.base.credits > 0 ? state.base.points / state.base.credits : 0;
+      const baseCP = Math.min(1, state.base.ch / state.base.chRequired);
+
+      // Fechamento complementar para 2.112h (ou CH exigida configurada)
+      const projectedDiscTotalWithAllRows = state.base.ch + simCHTotal;
+      const complementaryCHNeeded = Math.max(0, state.base.chRequired - projectedDiscTotalWithAllRows);
+      const complementaryCreditsNeeded = Math.ceil(complementaryCHNeeded / 12);
+
+      // Categorias (2.400h totais)
+      const categoryRows = CATEGORY_META.map(meta => {
+        const baseH = Number(state.categoryBase[meta.key] ?? meta.baseDefault) || 0;
+        const addedH = meta.isManual
+          ? (Number(state.categoryManual[meta.key] ?? meta.manualDefault) || 0)
+          : (approvedByCat[meta.key] || 0);
+        const integralizedH = baseH + addedH;
+        const missingH = Math.max(0, meta.required - integralizedH);
+        return {
+          ...meta,
+          baseH,
+          addedH,
+          integralizedH,
+          missingH
+        };
+      });
+
+      const totalRequired2400 = categoryRows.reduce((acc, r) => acc + r.required, 0);
+      const totalBase2400 = categoryRows.reduce((acc, r) => acc + r.baseH, 0);
+      const totalAdded2400 = categoryRows.reduce((acc, r) => acc + r.addedH, 0);
+      const totalInt2400 = categoryRows.reduce((acc, r) => acc + r.integralizedH, 0);
+      const totalMissing2400 = categoryRows.reduce((acc, r) => acc + r.missingH, 0);
+
+      return {
+        perCourse,
+        simCreditsTotal,
+        simCHTotal,
+        simCreditsWithConcept,
+        simPointsTotal,
+        approvedCount,
+        crProjected,
+        caProjected,
+        caikProjected,
+        chIntegralizedDisc,
+        chRemainingDisc,
+        cpProjected,
+        baseCR,
+        baseCP,
+        complementaryCHNeeded,
+        complementaryCreditsNeeded,
+        categoryRows,
+        totalRequired2400,
+        totalBase2400,
+        totalAdded2400,
+        totalInt2400,
+        totalMissing2400
+      };
+    }
+
+    function recalculateAll() {
+      const calc = computeCalculations();
+
+      // Base summary
+      document.getElementById('base-cr-calc').textContent = formatDecimal(calc.baseCR, 4);
+      document.getElementById('base-cp-calc').textContent = formatDecimal(calc.baseCP, 4);
+
+      // 5 KPIs
+      document.getElementById('kpi-cr').textContent = formatDecimal(calc.crProjected, 4);
+      document.getElementById('kpi-caik').textContent = formatDecimal(calc.caikProjected, 4);
+      document.getElementById('kpi-ch-int').textContent = `${calc.chIntegralizedDisc} h`;
+      document.getElementById('kpi-ch-rem').textContent = `${calc.chRemainingDisc} h`;
+      document.getElementById('kpi-cp').textContent = formatDecimal(calc.cpProjected, 4);
+
+      document.getElementById('kpi-ch-int-sub').textContent =
+        `Base (${state.base.ch} h) + Aprovadas (${calc.chIntegralizedDisc - state.base.ch} h)`;
+      document.getElementById('kpi-ch-rem-sub').textContent =
+        `Meta de disciplinas: ${state.base.chRequired} h`;
+
+      const caikPill = document.getElementById('pill-caik');
+      if (calc.caikProjected >= 2.0) {
+        caikPill.className = 'pill pill-ok';
+        caikPill.textContent = 'Meta OK (≥ 2,0000)';
+      } else {
+        caikPill.className = 'pill pill-warn';
+        caikPill.textContent = 'Meta ≥ 2,0000';
+      }
+
+      const cpPill = document.getElementById('pill-cp');
+      if (calc.cpProjected >= 1.0) {
+        cpPill.className = 'pill pill-ok';
+        cpPill.textContent = 'Concluído (1,0000)';
+      } else {
+        cpPill.className = 'pill pill-warn';
+        cpPill.textContent = 'Meta 1,0000';
+      }
+
+      // Total 2.400h progress bar
+      const pct2400 = Math.min(100, Math.round((calc.totalInt2400 / Math.max(1, calc.totalRequired2400)) * 100));
+      document.getElementById('total-2400-label').textContent =
+        `${pct2400}% (${calc.totalInt2400} h / ${calc.totalRequired2400} h)`;
+      document.getElementById('total-2400-bar').style.width = `${pct2400}%`;
+
+      // Update per-row calculated cells in courses table
+      calc.perCourse.forEach(item => {
+        const chEl = document.getElementById(`row-ch-${item.id}`);
+        const ptsConceptEl = document.getElementById(`row-cpts-${item.id}`);
+        const weightedEl = document.getElementById(`row-wpts-${item.id}`);
+        if (chEl) chEl.textContent = `${item.ch} h`;
+        if (ptsConceptEl) ptsConceptEl.textContent = item.hasConcept ? String(item.conceptPts) : '—';
+        if (weightedEl) weightedEl.textContent = item.hasConcept ? formatDecimal(item.weightedPts, 1) : '—';
+      });
+
+      renderCoursesFooter(calc);
+      renderCategoryHoursTable(calc);
+    }
+
+    /* ========================================================================
+       COURSES TABLE & CONSOLIDATED CLOSING BLOCK
+       ======================================================================== */
+    function renderCoursesTable() {
+      const tbody = document.getElementById('courses-tbody');
+
+      if (state.courses.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="10" class="empty-msg">
+              Nenhuma disciplina na grade. Adicione pelo catálogo ou cadastre uma disciplina personalizada abaixo.
+            </td>
+          </tr>
+        `;
+        recalculateAll();
+        return;
+      }
+
+      const conceptOptions = ['', 'A', 'B', 'C', 'D', 'F', 'O', 'E'];
+      const statusOptions = ['Planejada', 'Cursando', 'Aprovada', 'Reprovada'];
+      const catOptions = ['OBR', 'OL', 'LIV', 'EXT'];
+
+      tbody.innerHTML = state.courses
+        .map(course => {
+          const cOpts = conceptOptions
+            .map(opt => `<option value="${opt}" ${course.concept === opt ? 'selected' : ''}>${opt === '' ? '(vazio)' : opt}</option>`)
+            .join('');
+
+          const sOpts = statusOptions
+            .map(st => `<option value="${st}" ${course.status === st ? 'selected' : ''}>${st}</option>`)
+            .join('');
+
+          const catOpts = catOptions
+            .map(ct => `<option value="${ct}" ${course.category === ct ? 'selected' : ''}>${ct}</option>`)
+            .join('');
+
+          const creditsNum = Math.max(0, Number(course.credits) || 0);
+
+          return `
+            <tr>
+              <td><strong>${escapeHTML(course.code)}</strong></td>
+              <td>${escapeHTML(course.name)}</td>
+              <td>
+                <select class="select select-compact" style="width:84px;" onchange="updateCourseField('${course.id}', 'category', this.value)">
+                  ${catOpts}
+                </select>
+              </td>
+              <td>
+                <input
+                  type="number"
+                  class="input input-compact"
+                  style="width:66px;"
+                  min="0"
+                  max="20"
+                  step="1"
+                  value="${creditsNum}"
+                  oninput="updateCourseField('${course.id}', 'credits', this.value)"
+                />
+              </td>
+              <td id="row-ch-${course.id}">${creditsNum * 12} h</td>
+              <td>
+                <select class="select select-compact" style="width:88px;" onchange="updateCourseField('${course.id}', 'concept', this.value)">
+                  ${cOpts}
+                </select>
+              </td>
+              <td id="row-cpts-${course.id}">—</td>
+              <td id="row-wpts-${course.id}">—</td>
+              <td>
+                <select class="select select-compact" style="width:116px;" onchange="updateCourseField('${course.id}', 'status', this.value)">
+                  ${sOpts}
+                </select>
+              </td>
+              <td>
+                <button type="button" class="btn btn-sm btn-danger" onclick="removeCourse('${course.id}')" title="Remover disciplina">✕</button>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      recalculateAll();
+    }
+
+    function renderCoursesFooter(calc) {
+      const tfoot = document.getElementById('courses-tfoot');
+      const avgConcept =
+        calc.simCreditsWithConcept > 0 ? calc.simPointsTotal / calc.simCreditsWithConcept : 0;
+
+      const totalCreditsWithClosing = calc.simCreditsTotal + calc.complementaryCreditsNeeded;
+      const totalCHWithClosing = calc.simCHTotal + calc.complementaryCHNeeded;
+
+      tfoot.innerHTML = `
+        <tr class="summary-row">
+          <td colspan="3">Subtotal Grade (${state.courses.length} ${state.courses.length === 1 ? 'disciplina' : 'disciplinas'})</td>
+          <td>${calc.simCreditsTotal}</td>
+          <td>${calc.simCHTotal} h</td>
+          <td>Média: ${formatDecimal(avgConcept, 2)}</td>
+          <td>—</td>
+          <td>${formatDecimal(calc.simPointsTotal, 1)}</td>
+          <td>${calc.approvedCount} aprov.</td>
+          <td></td>
+        </tr>
+        <tr class="summary-row">
+          <td>COMP-OL/LIV</td>
+          <td>Fechamento Complementar para ${state.base.chRequired} h em Disciplinas</td>
+          <td><span class="badge badge-LIV">OL/LIV</span></td>
+          <td>${calc.complementaryCreditsNeeded}</td>
+          <td>${calc.complementaryCHNeeded} h</td>
+          <td>—</td>
+          <td>—</td>
+          <td>—</td>
+          <td>${calc.complementaryCHNeeded === 0 ? 'Atingido' : 'Complemento'}</td>
+          <td></td>
+        </tr>
+        <tr class="closing-highlight">
+          <td colspan="3">Fechamento Consolidado (Base ${state.base.ch} h + Grade + Complemento)</td>
+          <td>${totalCreditsWithClosing}</td>
+          <td>${totalCHWithClosing} h</td>
+          <td colspan="2">CP: ${formatDecimal(calc.cpProjected, 4)}</td>
+          <td colspan="3">CR Proj.: ${formatDecimal(calc.crProjected, 4)}</td>
+        </tr>
+      `;
+    }
+
+    function updateCourseField(id, field, value) {
+      const course = state.courses.find(c => c.id === id);
+      if (!course) return;
+
+      if (field === 'credits') {
+        course.credits = Math.max(0, Number(value) || 0);
+        saveState();
+        recalculateAll();
+        return;
+      }
+
+      if (field === 'concept') {
+        course.concept = value;
+        if (APPROVED_SET.has(value) && course.status !== 'Aprovada') {
+          course.status = 'Aprovada';
+          saveState();
+          renderCoursesTable();
+          return;
+        }
+        if (FAILED_SET.has(value) && course.status === 'Aprovada') {
+          course.status = 'Reprovada';
+          saveState();
+          renderCoursesTable();
+          return;
+        }
+        saveState();
+        recalculateAll();
+        return;
+      }
+
+      if (field === 'status') {
+        course.status = value;
+        saveState();
+        recalculateAll();
+        return;
+      }
+
+      if (field === 'category') {
+        course.category = value;
+        saveState();
+        recalculateAll();
+      }
+    }
+
+    function removeCourse(id) {
+      state.courses = state.courses.filter(c => c.id !== id);
+      saveState();
+      renderCoursesTable();
+      showToast('Disciplina removida.');
+    }
+
+    function clearCoursesTable() {
+      state.courses = [];
+      saveState();
+      renderCoursesTable();
+      showToast('Grade de simulação limpa.');
+    }
+
+    /* ========================================================================
+       CATEGORY HOURS TABLE (OBR, OL, LIV, EXT, ATC)
+       ======================================================================== */
+    function renderCategoryHoursTable(calc) {
+      const tbody = document.getElementById('category-hours-tbody');
+      const tfoot = document.getElementById('category-hours-tfoot');
+
+      tbody.innerHTML = calc.categoryRows
+        .map(row => {
+          const addedCell = row.isManual
+            ? `<input
+                 type="number"
+                 class="input input-compact"
+                 style="width:92px;"
+                 min="0"
+                 step="1"
+                 value="${row.addedH}"
+                 oninput="updateManualCategoryHours('${row.key}', this.value)"
+               />`
+            : `<strong>+${row.addedH} h</strong>`;
+
+          const missingStyle = row.missingH === 0 ? 'color: var(--ok-text); font-weight: 800;' : 'font-weight: 800;';
+
+          return `
+            <tr>
+              <td><span class="badge badge-${row.key}">${row.key}</span></td>
+              <td>${escapeHTML(row.label)}</td>
+              <td>${row.required} h</td>
+              <td>${row.baseH} h</td>
+              <td>${addedCell}</td>
+              <td><strong>${row.integralizedH} h</strong></td>
+              <td style="${missingStyle}">${row.missingH} h</td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      tfoot.innerHTML = `
+        <tr class="closing-highlight">
+          <td colspan="2">Total Curricular BC&amp;T</td>
+          <td>${calc.totalRequired2400} h</td>
+          <td>${calc.totalBase2400} h</td>
+          <td>+${calc.totalAdded2400} h</td>
+          <td>${calc.totalInt2400} h</td>
+          <td>${calc.totalMissing2400} h</td>
+        </tr>
+      `;
+    }
+
+    function updateManualCategoryHours(catKey, rawVal) {
+      const val = Math.max(0, Number(rawVal) || 0);
+      state.categoryManual[catKey] = val;
+      saveState();
+      recalculateAll();
+    }
+
+    /* ========================================================================
+       CATALOG & CUSTOM COURSE CREATION
+       ======================================================================== */
+    function renderCatalog() {
+      const query = document.getElementById('filter-search').value.trim().toLowerCase();
+      const catFilter = document.getElementById('filter-cat').value;
+      const areaFilter = document.getElementById('filter-area').value;
+
+      const matches = UFABC_CATALOG.filter(item => {
+        const matchText =
+          !query ||
+          item.code.toLowerCase().includes(query) ||
+          item.name.toLowerCase().includes(query) ||
+          item.area.toLowerCase().includes(query);
+        const matchCat = catFilter === 'ALL' || item.category === catFilter;
+        const matchArea = areaFilter === 'ALL' || item.area === areaFilter;
+        return matchText && matchCat && matchArea;
+      });
+
+      document.getElementById('catalog-results-label').textContent =
+        `${matches.length} ${matches.length === 1 ? 'disciplina' : 'disciplinas'}`;
+
+      const tbody = document.getElementById('catalog-tbody');
+      if (matches.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="empty-msg">Nenhuma disciplina encontrada com os filtros selecionados.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = matches
+        .map(
+          item => `
+          <tr>
+            <td><strong>${escapeHTML(item.code)}</strong></td>
+            <td>${escapeHTML(item.name)}</td>
+            <td>${escapeHTML(item.tpi)}</td>
+            <td>${item.credits}</td>
+            <td>${item.credits * 12} h</td>
+            <td><span class="badge badge-${escapeHTML(item.category)}">${escapeHTML(item.category)}</span></td>
+            <td>${escapeHTML(item.area)}</td>
+            <td>
+              <button
+                type="button"
+                class="btn btn-sm btn-primary"
+                onclick="addCatalogCourse('${escapeHTML(item.code)}', '${escapeHTML(item.name)}', ${item.credits}, '${escapeHTML(item.category)}')"
+              >
+                + Adicionar
+              </button>
+            </td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    function resetCatalogFilters() {
+      document.getElementById('filter-search').value = '';
+      document.getElementById('filter-cat').value = 'ALL';
+      document.getElementById('filter-area').value = 'ALL';
+      renderCatalog();
+    }
+
+    function addCatalogCourse(code, name, credits, category) {
+      state.courses.push({
+        id: 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+        code,
+        name,
+        category,
+        credits: Number(credits) || 0,
+        concept: '',
+        status: 'Planejada'
+      });
+      saveState();
+      renderCoursesTable();
+      showToast(`"${name}" adicionada à grade.`);
+    }
+
+    function handleAddCustomCourse(event) {
+      event.preventDefault();
+      const code = document.getElementById('new-code').value.trim().toUpperCase();
+      const name = document.getElementById('new-name').value.trim();
+      const credits = Math.max(0, Number(document.getElementById('new-credits').value) || 0);
+      const category = document.getElementById('new-cat').value;
+      const concept = document.getElementById('new-concept').value;
+
+      if (!code || !name) return;
+
+      const status = APPROVED_SET.has(concept)
+        ? 'Aprovada'
+        : FAILED_SET.has(concept)
+        ? 'Reprovada'
+        : 'Planejada';
+
+      state.courses.push({
+        id: 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+        code,
+        name,
+        category,
+        credits,
+        concept,
+        status
+      });
+
+      saveState();
+      renderCoursesTable();
+      event.target.reset();
+      document.getElementById('new-credits').value = '4';
+      showToast(`Disciplina "${name}" adicionada!`);
+    }
+
+    /* ========================================================================
+       EXPORT / IMPORT JSON & RESET
+       ======================================================================== */
+    function exportStateJSON() {
+      const payload = {
+        app: 'Simulador UFABC — CR, CAIK & Catálogo',
+        exportedAt: new Date().toISOString(),
+        ...state
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'simulador-ufabc-dados.json';
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON exportado com sucesso.');
+    }
+
+    function importStateJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          state = sanitizeState(parsed);
+          saveState();
+          syncBaseInputs();
+          renderCoursesTable();
+          showToast('Dados importados do JSON.');
+        } catch (err) {
+          console.error('Erro ao importar JSON:', err);
+          showToast('Arquivo JSON inválido.');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetToDefault() {
+      state = getDefaultState();
+      saveState();
+      syncBaseInputs();
+      renderCoursesTable();
+      renderCatalog();
+      showToast('Dados restaurados para o padrão.');
+    }
+
+    /* ========================================================================
+       INITIAL BOOTSTRAP
+       ======================================================================== */
+    syncBaseInputs();
+    renderCoursesTable();
+    renderCatalog();
+  </script>
+</body>
+</html>
