@@ -55,13 +55,11 @@
       background: rgba(217, 70, 239, 0.12) !important;
     }
 
-    /* Scrollbar discreta */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #0B0614; }
     ::-webkit-scrollbar-thumb { background: #321F54; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #8B5CF6; }
 
-    /* Estilos limpos para selects/inputs em dark mode */
     select, input[type="text"], input[type="number"] {
       background-color: #140B24;
       border: 1px solid #3B2563;
@@ -77,7 +75,7 @@
 </head>
 <body class="antialiased pb-16">
 
-  <!-- Toast / Caixa de mensagem (sem alert/confirm) -->
+  <!-- Toast -->
   <div id="toast" class="fixed top-4 right-4 z-50 hidden max-w-sm rounded-xl border border-violetLight/50 bg-[#1B0F31] px-4 py-3 text-sm text-purple-100 shadow-2xl shadow-purple-950/60 transition-all"></div>
 
   <!-- Cabeçalho Principal -->
@@ -92,7 +90,7 @@
             Simulador UFABC <span class="text-violetLight font-semibold">— BC&amp;T</span>
           </h1>
           <p class="text-xs text-purple-300/80" id="headerSubtitle">
-            Início, Histórico PDF &amp; Simulador CR / CAIK
+            Início, Histórico PDF &amp; Simulador CR / CA / CP / CAIK (ConsEPE 147)
           </p>
         </div>
       </div>
@@ -106,7 +104,7 @@
           Simulador CR &amp; Grade
         </button>
         <button data-tab="horas" class="tab-btn rounded-lg px-3.5 py-2 text-xs font-semibold transition sm:text-sm text-purple-200 hover:bg-card hover:text-white">
-          Horas Faltantes
+          Horas &amp; Coeficientes
         </button>
         <button data-tab="catalogo" class="tab-btn rounded-lg px-3.5 py-2 text-xs font-semibold transition sm:text-sm text-purple-200 hover:bg-card hover:text-white">
           Catálogo UFABC
@@ -134,7 +132,7 @@
           </button>
         </div>
 
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
           <div>
             <label for="profileName" class="mb-1.5 block text-xs font-medium text-purple-200">Nome do Estudante</label>
             <input id="profileName" type="text" placeholder="Seu nome completo" class="w-full rounded-xl px-3.5 py-2.5 text-sm" />
@@ -180,6 +178,10 @@
               <option value="2030.3">2030.3</option>
             </select>
           </div>
+          <div>
+            <label for="profileQuadsCursados" class="mb-1.5 block text-xs font-medium text-purple-200">Quadrimestres cursados (T)</label>
+            <input id="profileQuadsCursados" type="number" min="0" max="36" step="1" class="w-full rounded-xl px-3.5 py-2.5 text-sm" value="6" />
+          </div>
         </div>
       </div>
 
@@ -189,7 +191,7 @@
           <div>
             <h3 class="mb-1 text-lg font-bold text-white">Importar Histórico Escolar (Exclusivo PDF)</h3>
             <p class="text-sm text-purple-300/80">
-              Envie o arquivo <strong>.pdf</strong> gerado pelo SIGAA/UFABC. O simulador resolve automaticamente CR, CA, CP, CAIK, horas integralizadas e o quadrimestre <strong>2026.3</strong> no navegador.
+              Envie o arquivo <strong>.pdf</strong> gerado pelo SIGAA/UFABC. O simulador resolve automaticamente CR, CA, CP, CAIK (I<sub>k</sub>), horas integralizadas e o quadrimestre <strong>2026.3</strong> no navegador.
             </p>
           </div>
           <span class="inline-flex items-center rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
@@ -256,11 +258,11 @@
             <input id="baseCP" type="number" step="0.0001" class="w-full rounded-xl px-3 py-2 text-sm" value="0" />
           </div>
           <div>
-            <label for="baseCAIK" class="mb-1 block text-xs text-purple-200">CAIK Oficial</label>
+            <label for="baseCAIK" class="mb-1 block text-xs text-purple-200">CAIK (I<sub>k</sub>) Oficial</label>
             <input id="baseCAIK" type="number" step="0.0001" class="w-full rounded-xl px-3 py-2 text-sm" value="0" />
           </div>
           <div>
-            <label for="baseCredits" class="mb-1 block text-xs text-purple-200">Créditos Base</label>
+            <label for="baseCredits" class="mb-1 block text-xs text-purple-200">Créditos Base (CR)</label>
             <input id="baseCredits" type="number" step="1" class="w-full rounded-xl px-3 py-2 text-sm" value="0" />
           </div>
           <div>
@@ -305,22 +307,27 @@
         <div class="glass-panel rounded-2xl p-4 shadow-lg">
           <p class="text-xs font-medium text-purple-300">CR Final Projetado</p>
           <p id="kpiCR" class="mt-1 text-2xl font-extrabold text-white">0,0000</p>
+          <p class="mt-0.5 text-[11px] text-purple-400">A=4, B=3, C=2, D=1, F/O=0</p>
         </div>
         <div class="glass-panel rounded-2xl p-4 shadow-lg">
-          <p class="text-xs font-medium text-purple-300">CAIK Projetado</p>
+          <p class="text-xs font-medium text-purple-300">CA Projetado</p>
+          <p id="kpiCA" class="mt-1 text-2xl font-extrabold text-cyan-300">0,0000</p>
+          <p class="mt-0.5 text-[11px] text-purple-400">Melhor conceito por código</p>
+        </div>
+        <div class="glass-panel rounded-2xl p-4 shadow-lg">
+          <p class="text-xs font-medium text-purple-300">CP<sub>k</sub> (Progressão Disciplinas)</p>
+          <p id="kpiCP" class="mt-1 text-2xl font-extrabold text-amber-300">0,0000</p>
+          <p class="mt-0.5 text-[11px] text-purple-400">OBR (1008h) + OL (384h) + LIV (720h)</p>
+        </div>
+        <div class="glass-panel rounded-2xl p-4 shadow-lg">
+          <p class="text-xs font-medium text-purple-300">CAIK (I<sub>k</sub> — ConsEPE 147)</p>
           <p id="kpiCAIK" class="mt-1 text-2xl font-extrabold text-violetLight">0,0000</p>
-        </div>
-        <div class="glass-panel rounded-2xl p-4 shadow-lg">
-          <p class="text-xs font-medium text-purple-300">CH Integralizada Disciplinas</p>
-          <p id="kpiChInt" class="mt-1 text-2xl font-extrabold text-emerald-400">0 h</p>
+          <p class="mt-0.5 text-[11px] text-purple-400">0,07·CR + 0,63·CP + 0,005·T</p>
         </div>
         <div class="glass-panel rounded-2xl p-4 shadow-lg">
           <p class="text-xs font-medium text-purple-300">CH Faltante Disciplinas</p>
           <p id="kpiChMissing" class="mt-1 text-2xl font-extrabold text-fuchsia-400">2.112 h</p>
-        </div>
-        <div class="glass-panel rounded-2xl p-4 shadow-lg">
-          <p class="text-xs font-medium text-purple-300">CP (Progressão)</p>
-          <p id="kpiCP" class="mt-1 text-2xl font-extrabold text-amber-300">0,0000</p>
+          <p class="mt-0.5 text-[11px] text-purple-400" id="kpiChIntSub">Integralizado: 0 h</p>
         </div>
       </div>
 
@@ -328,7 +335,9 @@
       <div class="glass-panel flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 class="text-lg font-bold text-white">Grade de Simulação (Inclui 2026.3)</h2>
-          <p class="text-xs text-purple-300/80">Edite conceitos, status ou adicione disciplinas (lembrando: BC&amp;T não tem TCC, apenas Projeto Dirigido - PD).</p>
+          <p class="text-xs text-purple-300/80">
+            Conceitos <code class="text-violetLight">-</code> ou status <code class="text-violetLight">Matriculada</code> sem conceito não entram no CR/CA. BC&amp;T não tem TCC, apenas Projeto Dirigido (PD).
+          </p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button id="btnAddCourseRow" type="button" class="rounded-xl bg-gradient-to-r from-violetMain to-violetLight px-4 py-2 text-xs font-bold text-white transition hover:opacity-95 sm:text-sm">
@@ -350,7 +359,7 @@
                 <th class="px-3 py-3">Código</th>
                 <th class="px-3 py-3">Disciplina</th>
                 <th class="px-3 py-3">Cat.</th>
-                <th class="px-3 py-3 text-center">Créd.</th>
+                <th class="px-3 py-3 text-center">Créd. (T+P)</th>
                 <th class="px-3 py-3 text-center">CH (h)</th>
                 <th class="px-3 py-3 text-center">Conceito</th>
                 <th class="px-3 py-3 text-center">Pts. Pond.</th>
@@ -366,7 +375,7 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- ABA 3: HORAS FALTANTES                                                -->
+    <!-- ABA 3: HORAS & COEFICIENTES                                          -->
     <!-- ===================================================================== -->
     <section id="tab-horas" class="tab-panel hidden space-y-6">
       <div class="glass-panel rounded-2xl p-6 shadow-xl shadow-black/40">
@@ -394,6 +403,12 @@
             <tfoot id="hoursTableFoot"></tfoot>
           </table>
         </div>
+      </div>
+
+      <!-- Detalhamento dos Coeficientes (Resolução ConsEPE nº 147) -->
+      <div class="glass-panel rounded-2xl p-6 shadow-xl shadow-black/40">
+        <h3 class="mb-3 text-lg font-bold text-white">Detalhamento dos Coeficientes (Resolução ConsEPE nº 147)</h3>
+        <div id="coefBreakdownGrid" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4 text-xs"></div>
       </div>
     </section>
 
@@ -467,15 +482,16 @@
 
   <script>
     // =========================================================================
-    // CONFIGURAÇÃO INICIAL & SEGURANÇA
+    // CONFIGURAÇÃO INICIAL & REGRAS OFICIAIS UFABC (CONSEPE Nº 147)
     // =========================================================================
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc =
         'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    const STORAGE_KEY = 'simulador_ufabc_bct_v4';
+    const STORAGE_KEY = 'simulador_ufabc_bct_v5';
 
+    // Pesos oficiais: A=4, B=3, C=2, D=1, F=0, O=0; '-' e 'I' não entram até conceito final
     const CONCEPT_POINTS = {
       'A': 4,
       'B': 3,
@@ -483,7 +499,7 @@
       'D': 1,
       'F': 0,
       'O': 0,
-      'E': 0,
+      'I': null,
       '-': null,
       '': null
     };
@@ -506,7 +522,6 @@
       { id: 'plan_8', quad: '2028.3', code: 'BCS0002-15', name: 'Projeto Dirigido (PD)', category: 'OBR', credits: 2, concept: '-', status: 'Planejada' }
     ];
 
-    // Catálogo conferido no catálogo de graduação UFABC 2025-2026 (TPEI -> créditos = T + P)
     const DEFAULT_CATALOG = [
       { code: 'MCTB001-17', name: 'Álgebra Linear', category: 'OBR', credits: 6, course: 'BC&T' },
       { code: 'BCN0404-15', name: 'Geometria Analítica', category: 'OBR', credits: 3, course: 'BC&T' },
@@ -582,7 +597,8 @@
           name: '',
           campus: 'Santo André Matutino',
           postBct: 'Engenharia Aeroespacial',
-          horizon: '2028.3'
+          horizon: '2028.3',
+          quadsCursados: 6
         },
         base: {
           cr: 0,
@@ -682,7 +698,7 @@
           <div>
             <div class="mb-1.5 flex items-center justify-between gap-2">
               <span class="rounded bg-violetMain/20 px-2 py-0.5 font-mono text-[11px] font-semibold text-violetLight">${escapeHTML(s.code)}</span>
-              <span class="text-[11px] text-purple-300">${escapeHTML(s.category)} • ${s.credits} cr</span>
+              <span class="text-[11px] text-purple-300">${escapeHTML(s.category)} • ${s.credits} cr (${s.credits * 12}h)</span>
             </div>
             <p class="text-xs font-bold text-white">${escapeHTML(s.name)}</p>
             <p class="mt-0.5 text-[11px] text-purple-300/70">Quad.: ${escapeHTML(s.quad)}</p>
@@ -708,14 +724,15 @@
     }
 
     // =========================================================================
-    // DADOS BASE SIGAA (SEM EXEMPLO DE NOME PRÉ-PREENCHIDO)
+    // DADOS BASE SIGAA
     // =========================================================================
     function loadSigaaBaseData() {
       state.profile = {
         ...state.profile,
         campus: state.profile.campus || 'Santo André Matutino',
         postBct: state.profile.postBct || 'Engenharia Aeroespacial',
-        horizon: state.profile.horizon || '2028.3'
+        horizon: state.profile.horizon || '2028.3',
+        quadsCursados: state.profile.quadsCursados || 6
       };
       state.base = {
         cr: 1.1835,
@@ -762,7 +779,7 @@
 
     function extractQuad2026_3FromText(text) {
       const found = [];
-      const rowRegex = /2026\.3\s+([A-ZÀ-Ú0-9\s\-–—():,./]+?)\s+(?:[A-Z0-9]{4,8}\s+)?(?:[A-Z0-9]{2,6}-\d{2,4}[A-Z0-9-]*|[A-Z0-9]{2,6})\s+(APR|APRN|MATR|REC|REP|REPF|REPMF|REPN|REPNF|DISP|TRANC|TRANS|INCORP|CUMP)\s+(\d{1,3})\s+(-|[A-FOE])\s+(\d{1,2})\s+(OBR|OL|LIV|ATC)\s+(\d{1,3})/gi;
+      const rowRegex = /2026\.3\s+([A-ZÀ-Ú0-9\s\-–—():,./]+?)\s+(?:[A-Z0-9]{4,8}\s+)?(?:[A-Z0-9]{2,6}-\d{2,4}[A-Z0-9-]*|[A-Z0-9]{2,6})\s+(APR|APRN|MATR|REC|REP|REPF|REPMF|REPN|REPNF|DISP|TRANC|TRANS|INCORP|CUMP)\s+(\d{1,3})\s+(-|[A-FOEI])\s+(\d{1,2})\s+(OBR|OL|LIV|ATC)\s+(\d{1,3})/gi;
       let match;
       while ((match = rowRegex.exec(text)) !== null) {
         const rawName = match[1].replace(/\s+/g, ' ').trim();
@@ -787,7 +804,6 @@
       }
 
       if (found.length > 0) return found;
-
       if (/2026\.3/.test(text)) {
         return QUAD_2026_3_COURSES.map((c) => ({ ...c }));
       }
@@ -934,6 +950,7 @@
       document.getElementById('profileCampus').value = state.profile.campus || 'Santo André Matutino';
       document.getElementById('profilePostBct').value = state.profile.postBct || 'Engenharia Aeroespacial';
       document.getElementById('profileHorizon').value = state.profile.horizon || '2028.3';
+      document.getElementById('profileQuadsCursados').value = state.profile.quadsCursados ?? 6;
 
       document.getElementById('baseCR').value = state.base.cr;
       document.getElementById('baseCA').value = state.base.ca;
@@ -970,7 +987,7 @@
         ['CR', formatNum(state.base.cr, 4)],
         ['CA', formatNum(state.base.ca, 4)],
         ['CP', formatNum(state.base.cp, 4)],
-        ['CAIK', formatNum(state.base.caik, 4)],
+        ['CAIK (I_k)', formatNum(state.base.caik, 4)],
         ['Créditos Base', formatInt(state.base.credits)],
         ['OBR', `${formatInt(state.base.obrH)} h`],
         ['OL', `${formatInt(state.base.olH)} h`],
@@ -987,15 +1004,23 @@
     }
 
     // =========================================================================
-    // CÁLCULOS & RENDERIZAÇÃO DO SIMULADOR (ABA 2)
+    // CÁLCULOS OFICIAIS CR, CA, CP_k & CAIK (I_k) — CONSEPE Nº 147
     // =========================================================================
     function computeMetrics() {
       let addCreditsCR = 0;
       let addPointsCR = 0;
+
+      // Para o CA: melhor conceito por código de disciplina (considerando base + grade)
+      const bestConceptByCode = new Map();
+      const creditsByCode = new Map();
+
+      // Para o CP_k de disciplinas: exige-se OBR (1008h), OL (384h), LIV (720h) = 2112h (176 créditos)
+      // Se exceder a categoria, o excedente não infla CP além de 1,0
       let approvedObrH = 0;
       let approvedOlH = 0;
       let approvedLivH = 0;
       let approvedCount = 0;
+
       let totalPlanCred = 0;
       let totalPlanH = 0;
       let totalPlanWeightedPts = 0;
@@ -1013,6 +1038,15 @@
           addPointsCR += cr * pt;
           totalPlanWeightedCred += cr;
           totalPlanWeightedPts += cr * pt;
+
+          const codeKey = (c.code || c.name || '').trim().toUpperCase();
+          if (codeKey) {
+            creditsByCode.set(codeKey, Math.max(creditsByCode.get(codeKey) || 0, cr));
+            const prevBest = bestConceptByCode.get(codeKey);
+            if (prevBest === undefined || pt > prevBest) {
+              bestConceptByCode.set(codeKey, pt);
+            }
+          }
         }
 
         if (c.status === 'Aprovada') {
@@ -1027,31 +1061,57 @@
       const baseCredVal = Number(state.base.credits) || 0;
       const basePtsVal = state.base.points ? Number(state.base.points) : baseCredVal * baseCrVal;
 
-      const finalCredits = baseCredVal + addCreditsCR;
-      const finalCR = finalCredits > 0 ? (basePtsVal + addPointsCR) / finalCredits : baseCrVal;
+      // CR = soma(conceito * créditos) / soma(créditos cursados com conceito)
+      const finalCreditsCR = baseCredVal + addCreditsCR;
+      const finalCR = finalCreditsCR > 0 ? (basePtsVal + addPointsCR) / finalCreditsCR : baseCrVal;
 
+      // CA = soma(melhor conceito único * créditos) / soma(créditos únicos cursados)
+      let uniqueSimCred = 0;
+      let uniqueSimPts = 0;
+      bestConceptByCode.forEach((bestPt, codeKey) => {
+        const cr = creditsByCode.get(codeKey) || 0;
+        uniqueSimCred += cr;
+        uniqueSimPts += cr * bestPt;
+      });
+
+      const baseCaVal = Number(state.base.ca) || baseCrVal;
+      const baseCaCred = Math.max(0, baseCredVal - addCreditsCR);
+      const baseCaPts = baseCaCred * baseCaVal;
+      const totalCaCred = baseCaCred + uniqueSimCred;
+      const finalCA = totalCaCred > 0 ? (baseCaPts + uniqueSimPts) / totalCaCred : baseCaVal;
+
+      // CP_k de disciplinas (BC&T: OBR 1008h, OL 384h, LIV 720h = 2112h)
       const curObr = (Number(state.base.obrH) || 0) + approvedObrH;
       const curOl = (Number(state.base.olH) || 0) + approvedOlH;
       const curLiv = (Number(state.base.livH) || 0) + approvedLivH;
-      const discIntegralizada = Math.min(2112, curObr + Math.min(1104, curOl + Math.min(720, curLiv)));
+
+      const cappedObr = Math.min(1008, curObr);
+      const cappedOl = Math.min(384, curOl);
+      const cappedLiv = Math.min(720, curLiv);
+      const discIntegralizada = Math.min(2112, cappedObr + cappedOl + cappedLiv);
       const discFaltante = Math.max(0, 2112 - discIntegralizada);
       const cp = Math.min(1, discIntegralizada / 2112);
 
-      const caik = finalCR > 0
-        ? Math.min(4, Math.max(0, (finalCR * 0.6) + (Number(state.base.ca) || finalCR) * 0.4))
-        : (Number(state.base.caik) || 0);
+      // CAIK (I_k — Resolução ConsEPE nº 147): 0,07 * CR + 0,63 * CP_k + 0,005 * T
+      const quadsCursados = Math.max(0, Number(state.profile.quadsCursados) || 0);
+      const caik = (0.07 * finalCR) + (0.63 * cp) + (0.005 * quadsCursados);
 
       const planMean = totalPlanWeightedCred > 0 ? totalPlanWeightedPts / totalPlanWeightedCred : 0;
 
       return {
         finalCR,
+        finalCA,
         caik,
+        quadsCursados,
         discIntegralizada,
         discFaltante,
         cp,
         curObr,
         curOl,
         curLiv,
+        cappedObr,
+        cappedOl,
+        cappedLiv,
         approvedObrH,
         approvedOlH,
         approvedLivH,
@@ -1066,10 +1126,11 @@
     function renderSimulator() {
       const m = computeMetrics();
       document.getElementById('kpiCR').textContent = formatNum(m.finalCR, 4);
-      document.getElementById('kpiCAIK').textContent = formatNum(m.caik, 4);
-      document.getElementById('kpiChInt').textContent = `${formatInt(m.discIntegralizada)} h`;
-      document.getElementById('kpiChMissing').textContent = `${formatInt(m.discFaltante)} h`;
+      document.getElementById('kpiCA').textContent = formatNum(m.finalCA, 4);
       document.getElementById('kpiCP').textContent = formatNum(m.cp, 4);
+      document.getElementById('kpiCAIK').textContent = formatNum(m.caik, 4);
+      document.getElementById('kpiChMissing').textContent = `${formatInt(m.discFaltante)} h`;
+      document.getElementById('kpiChIntSub').textContent = `Integralizado: ${formatInt(m.discIntegralizada)} h`;
 
       const tbody = document.getElementById('coursesTableBody');
       if (state.courses.length === 0) {
@@ -1109,7 +1170,7 @@
               <td class="px-2 py-2 text-center font-medium text-purple-200">${ch}</td>
               <td class="px-2 py-2 text-center">
                 <select data-idx="${idx}" data-field="concept" class="course-input rounded-lg px-2 py-1 text-xs">
-                  ${['-', 'A', 'B', 'C', 'D', 'F', 'O', 'E'].map((con) => `<option value="${con}" ${c.concept === con ? 'selected' : ''}>${con}</option>`).join('')}
+                  ${['-', 'A', 'B', 'C', 'D', 'F', 'O', 'I'].map((con) => `<option value="${con}" ${c.concept === con ? 'selected' : ''}>${con}</option>`).join('')}
                 </select>
               </td>
               <td class="px-2 py-2 text-center font-semibold text-violetLight">${wPts}</td>
@@ -1126,7 +1187,6 @@
         }).join('');
       }
 
-      // Bloco de fechamento consolidado (2.112h BC&T — sem TCC, apenas PD)
       const baseDiscH = (Number(state.base.obrH) || 0) + (Number(state.base.olH) || 0) + (Number(state.base.livH) || 0);
       const faltanteComplH = Math.max(0, 2112 - (baseDiscH + m.totalPlanH));
       const faltanteComplCr = Math.ceil(faltanteComplH / 12);
@@ -1173,7 +1233,7 @@
     }
 
     // =========================================================================
-    // RENDERIZAÇÃO DA ABA 3: HORAS FALTANTES (2.400 h)
+    // RENDERIZAÇÃO DA ABA 3: HORAS & COEFICIENTES (2.400 h)
     // =========================================================================
     function renderHours() {
       const m = computeMetrics();
@@ -1229,6 +1289,30 @@
           <td class="px-4 py-3 text-right text-fuchsia-300">${formatInt(totMiss)} h</td>
           <td class="px-4 py-3 text-right text-violetLight">${totPct.toFixed(1)}% concluído</td>
         </tr>
+      `;
+
+      const breakdownEl = document.getElementById('coefBreakdownGrid');
+      breakdownEl.innerHTML = `
+        <div class="rounded-xl border border-borderPurple bg-surface p-3.5">
+          <p class="font-bold text-white">CR (Rendimento)</p>
+          <p class="mt-1 text-lg font-extrabold text-violetLight">${formatNum(m.finalCR, 4)}</p>
+          <p class="mt-1 text-purple-300/80">Soma(conceito × créditos) ÷ créditos cursados com conceito (A=4, B=3, C=2, D=1, F/O=0).</p>
+        </div>
+        <div class="rounded-xl border border-borderPurple bg-surface p-3.5">
+          <p class="font-bold text-white">CA (Aproveitamento)</p>
+          <p class="mt-1 text-lg font-extrabold text-cyan-300">${formatNum(m.finalCA, 4)}</p>
+          <p class="mt-1 text-purple-300/80">Considera o melhor conceito obtido por disciplina cursada (evita duplicar reprovações refeitas).</p>
+        </div>
+        <div class="rounded-xl border border-borderPurple bg-surface p-3.5">
+          <p class="font-bold text-white">CP<sub>k</sub> (Progressão)</p>
+          <p class="mt-1 text-lg font-extrabold text-amber-300">${formatNum(m.cp, 4)}</p>
+          <p class="mt-1 text-purple-300/80">OBR ${formatInt(m.cappedObr)}/1008h + OL ${formatInt(m.cappedOl)}/384h + LIV ${formatInt(m.cappedLiv)}/720h = ${formatInt(m.discIntegralizada)}/2112h.</p>
+        </div>
+        <div class="rounded-xl border border-borderPurple bg-surface p-3.5">
+          <p class="font-bold text-white">CAIK / I<sub>k</sub> (Afinidade)</p>
+          <p class="mt-1 text-lg font-extrabold text-fuchsia-300">${formatNum(m.caik, 4)}</p>
+          <p class="mt-1 text-purple-300/80">0,07×${formatNum(m.finalCR, 3)} + 0,63×${formatNum(m.cp, 3)} + 0,005×${m.quadsCursados} quad. (ConsEPE nº 147).</p>
+        </div>
       `;
     }
 
@@ -1314,14 +1398,20 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    ['profileName', 'profileCampus', 'profilePostBct', 'profileHorizon'].forEach((id) => {
+    ['profileName', 'profileCampus', 'profilePostBct', 'profileHorizon', 'profileQuadsCursados'].forEach((id) => {
       document.getElementById(id).addEventListener('change', (e) => {
-        const keyMap = { profileName: 'name', profileCampus: 'campus', profilePostBct: 'postBct', profileHorizon: 'horizon' };
-        state.profile[keyMap[id]] = e.target.value;
+        const keyMap = {
+          profileName: 'name',
+          profileCampus: 'campus',
+          profilePostBct: 'postBct',
+          profileHorizon: 'horizon',
+          profileQuadsCursados: 'quadsCursados'
+        };
+        state.profile[keyMap[id]] = id === 'profileQuadsCursados' ? (parseInt(e.target.value, 10) || 0) : e.target.value;
         saveState();
         syncProfileAndBaseInputs();
         renderSuggestions();
-        renderSimulator();
+        renderAll();
       });
     });
 
@@ -1342,7 +1432,6 @@
       });
     });
 
-    // Sugestões na aba Início
     document.getElementById('suggestionsList').addEventListener('click', (e) => {
       const btn = e.target.closest('.btn-add-suggestion');
       if (!btn) return;
@@ -1367,7 +1456,6 @@
       showToast(`${list.length} sugestão(ões) adicionada(s) à grade!`);
     });
 
-    // Botões principais da aba Início
     document.getElementById('btnLoadSigaaSample').addEventListener('click', loadSigaaBaseData);
     document.getElementById('btnSaveAndGo').addEventListener('click', () => {
       saveState();
@@ -1384,7 +1472,6 @@
       showToast('Todos os dados foram limpos.');
     });
 
-    // Upload PDF exclusivo com drag-and-drop (resolvido 100% no navegador)
     const dropzone = document.getElementById('pdfDropzone');
     const pdfInput = document.getElementById('pdfFileInput');
     dropzone.addEventListener('click', () => pdfInput.click());
@@ -1397,7 +1484,6 @@
       handlePdfUpload(e.dataTransfer.files[0]);
     });
 
-    // Ações da tabela de disciplinas
     document.getElementById('btnAddCourseRow').addEventListener('click', () => {
       state.courses.push({
         id: 'c_' + Date.now(),
@@ -1449,17 +1535,16 @@
       }
     });
 
-    // Horas manuais EXT / ATC
     document.getElementById('hoursTableBody').addEventListener('input', (e) => {
       if (e.target.classList.contains('manual-hour-input')) {
         const key = e.target.dataset.manual;
         state.manualHours[key] = parseInt(e.target.value, 10) || 0;
         saveState();
         renderHours();
+        renderSimulator();
       }
     });
 
-    // Catálogo UFABC + Pré-seleção múltipla
     document.getElementById('catalogSearch').addEventListener('input', renderCatalog);
     document.getElementById('catalogCourseFilter').addEventListener('change', renderCatalog);
     document.getElementById('catalogCategoryFilter').addEventListener('change', renderCatalog);
