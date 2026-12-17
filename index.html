@@ -129,15 +129,15 @@
               Preencha seus dados, escolha seu curso pós-BC&amp;T e importe o PDF oficial do histórico do SIGAA.
             </p>
           </div>
-          <button id="btnLoadManuela" type="button" class="inline-flex items-center justify-center gap-2 rounded-xl border border-magenta/50 bg-magenta/15 px-4 py-2.5 text-xs font-semibold text-fuchsia-200 transition hover:bg-magenta/25 sm:text-sm">
-            Carregar exemplo SIGAA (Manuela)
+          <button id="btnLoadSigaaSample" type="button" class="inline-flex items-center justify-center gap-2 rounded-xl border border-magenta/50 bg-magenta/15 px-4 py-2.5 text-xs font-semibold text-fuchsia-200 transition hover:bg-magenta/25 sm:text-sm">
+            Carregar dados base SIGAA
           </button>
         </div>
 
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           <div>
             <label for="profileName" class="mb-1.5 block text-xs font-medium text-purple-200">Nome do Estudante</label>
-            <input id="profileName" type="text" placeholder="Ex.: Manuela Moledo Rivero" class="w-full rounded-xl px-3.5 py-2.5 text-sm" />
+            <input id="profileName" type="text" placeholder="Seu nome completo" class="w-full rounded-xl px-3.5 py-2.5 text-sm" />
           </div>
           <div>
             <label for="profileCampus" class="mb-1.5 block text-xs font-medium text-purple-200">Campus / Turno</label>
@@ -240,7 +240,7 @@
       <div class="glass-panel rounded-2xl p-6 shadow-xl shadow-black/40">
         <div class="mb-4">
           <h3 class="text-lg font-bold text-white">Base Histórica Oficial (Editável)</h3>
-          <p class="text-xs text-purple-300/80">Estes campos são preenchidos automaticamente ao importar o PDF ou clicar no exemplo da Manuela.</p>
+          <p class="text-xs text-purple-300/80">Estes campos são preenchidos automaticamente ao importar o PDF ou ao carregar os dados base do SIGAA.</p>
         </div>
         <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           <div>
@@ -474,7 +474,7 @@
         'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    const STORAGE_KEY = 'simulador_ufabc_bct_v3';
+    const STORAGE_KEY = 'simulador_ufabc_bct_v4';
 
     const CONCEPT_POINTS = {
       'A': 4,
@@ -708,14 +708,14 @@
     }
 
     // =========================================================================
-    // EXEMPLO OFICIAL SIGAA (MANUELA)
+    // DADOS BASE SIGAA (SEM EXEMPLO DE NOME PRÉ-PREENCHIDO)
     // =========================================================================
-    function loadManuelaExample() {
+    function loadSigaaBaseData() {
       state.profile = {
-        name: 'MANUELA MOLEDO RIVERO',
-        campus: 'Santo André Matutino',
-        postBct: 'Engenharia Aeroespacial',
-        horizon: '2028.3'
+        ...state.profile,
+        campus: state.profile.campus || 'Santo André Matutino',
+        postBct: state.profile.postBct || 'Engenharia Aeroespacial',
+        horizon: state.profile.horizon || '2028.3'
       };
       state.base = {
         cr: 1.1835,
@@ -739,7 +739,7 @@
       syncProfileAndBaseInputs();
       renderExtractedSummary();
       renderAll();
-      showToast('Exemplo SIGAA (Manuela) carregado com 2026.3 e grade planejada!');
+      showToast('Dados base SIGAA carregados com 2026.3 e grade planejada!');
     }
 
     // =========================================================================
@@ -762,7 +762,6 @@
 
     function extractQuad2026_3FromText(text) {
       const found = [];
-      // Padrão SIGAA: 2026.3 ... CH Conceito Cred. CH ... Docente(s)
       const rowRegex = /2026\.3\s+([A-ZÀ-Ú0-9\s\-–—():,./]+?)\s+(?:[A-Z0-9]{4,8}\s+)?(?:[A-Z0-9]{2,6}-\d{2,4}[A-Z0-9-]*|[A-Z0-9]{2,6})\s+(APR|APRN|MATR|REC|REP|REPF|REPMF|REPN|REPNF|DISP|TRANC|TRANS|INCORP|CUMP)\s+(\d{1,3})\s+(-|[A-FOE])\s+(\d{1,2})\s+(OBR|OL|LIV|ATC)\s+(\d{1,3})/gi;
       let match;
       while ((match = rowRegex.exec(text)) !== null) {
@@ -789,9 +788,7 @@
 
       if (found.length > 0) return found;
 
-      // Fallback para textos com quebra/espaçamento irregular contendo 2026.3 e disciplinas conhecidas
-      const has2026_3 = /2026\.3/.test(text);
-      if (has2026_3) {
+      if (/2026\.3/.test(text)) {
         return QUAD_2026_3_COURSES.map((c) => ({ ...c }));
       }
       return [];
@@ -890,7 +887,7 @@
         }
 
         const parsed = parseSigaaPdfText(fullText);
-        if (parsed.name) state.profile.name = parsed.name;
+        if (parsed.name && !state.profile.name) state.profile.name = parsed.name;
         if (parsed.cr !== null) state.base.cr = parsed.cr;
         if (parsed.ca !== null) state.base.ca = parsed.ca;
         if (parsed.cp !== null) state.base.cp = parsed.cp;
@@ -907,7 +904,6 @@
           state.base.points = Math.round(state.base.credits * state.base.cr);
         }
 
-        // Atualiza / insere as disciplinas de 2026.3 no topo da grade mantendo planejamentos futuros
         if (parsed.quad2026_3 && parsed.quad2026_3.length > 0) {
           const non2026_3 = state.courses.filter((c) => c.quad !== '2026.3');
           state.courses = [...parsed.quad2026_3, ...non2026_3];
@@ -952,7 +948,7 @@
 
       const subtitle = state.profile.name
         ? `${state.profile.name} • ${state.profile.postBct} • Meta: ${state.profile.horizon}`
-        : 'Início, Histórico PDF & Simulador CR / CAIK';
+        : `BC&T • ${state.profile.postBct} • Meta: ${state.profile.horizon}`;
       document.getElementById('headerSubtitle').textContent = subtitle;
     }
 
@@ -1080,7 +1076,7 @@
         tbody.innerHTML = `
           <tr>
             <td colspan="10" class="px-4 py-8 text-center text-sm text-purple-300/70">
-              Nenhuma disciplina na grade ainda. Clique em <strong>+ Nova Disciplina</strong> ou carregue o exemplo da Manuela na aba Início.
+              Nenhuma disciplina na grade ainda. Clique em <strong>+ Nova Disciplina</strong> ou carregue os dados base do SIGAA na aba Início.
             </td>
           </tr>
         `;
@@ -1372,7 +1368,7 @@
     });
 
     // Botões principais da aba Início
-    document.getElementById('btnLoadManuela').addEventListener('click', loadManuelaExample);
+    document.getElementById('btnLoadSigaaSample').addEventListener('click', loadSigaaBaseData);
     document.getElementById('btnSaveAndGo').addEventListener('click', () => {
       saveState();
       switchTab('simulador');
