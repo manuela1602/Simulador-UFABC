@@ -478,6 +478,13 @@
       '': null
     };
 
+    const QUAD_2026_3_COURSES = [
+      { id: 'q263_1', quad: '2026.3', code: 'BCJ0204-15', name: 'Fenômenos Mecânicos', category: 'OBR', credits: 5, concept: '-', status: 'Matriculada' },
+      { id: 'q263_2', quad: '2026.3', code: 'BCN0404-15', name: 'Geometria Analítica', category: 'OBR', credits: 3, concept: '-', status: 'Matriculada' },
+      { id: 'q263_3', quad: '2026.3', code: 'BIN0406-15', name: 'Introdução à Probabilidade e à Estatística', category: 'OBR', credits: 3, concept: '-', status: 'Matriculada' },
+      { id: 'q263_4', quad: '2026.3', code: 'ESTU037-17', name: 'Sistemas de Tratamento de Água', category: 'OL', credits: 3, concept: '-', status: 'Matriculada' }
+    ];
+
     // Catálogo conferido no catálogo de graduação UFABC 2025-2026 (TPEI -> créditos = T + P)
     const DEFAULT_CATALOG = [
       { code: 'MCTB001-17', name: 'Álgebra Linear', category: 'OBR', credits: 6, course: 'BC&T' },
@@ -573,7 +580,7 @@
           EXT: 0,
           ATC: 0
         },
-        courses: [],
+        courses: QUAD_2026_3_COURSES.map((c) => ({ ...c })),
         catalog: [...DEFAULT_CATALOG]
       };
     }
@@ -591,7 +598,9 @@
           profile: { ...createEmptyState().profile, ...(parsed.profile || {}) },
           base: { ...createEmptyState().base, ...(parsed.base || {}) },
           manualHours: { ...createEmptyState().manualHours, ...(parsed.manualHours || {}) },
-          courses: Array.isArray(parsed.courses) ? parsed.courses : [],
+          courses: Array.isArray(parsed.courses) && parsed.courses.length
+            ? parsed.courses
+            : QUAD_2026_3_COURSES.map((c) => ({ ...c })),
           catalog: Array.isArray(parsed.catalog) && parsed.catalog.length ? parsed.catalog : [...DEFAULT_CATALOG]
         };
       } catch (e) {
@@ -695,12 +704,7 @@
         atcH: 0
       };
       state.manualHours = { EXT: 0, ATC: 0 };
-      state.courses = [
-        { id: 'm_1', quad: '2026.3', code: 'BCJ0204-15', name: 'Fenômenos Mecânicos', category: 'OBR', credits: 5, concept: '-', status: 'Matriculada' },
-        { id: 'm_2', quad: '2026.3', code: 'BCN0404-15', name: 'Geometria Analítica', category: 'OBR', credits: 3, concept: '-', status: 'Matriculada' },
-        { id: 'm_3', quad: '2026.3', code: 'BIN0406-15', name: 'Introdução à Probabilidade e à Estatística', category: 'OBR', credits: 3, concept: '-', status: 'Matriculada' },
-        { id: 'm_4', quad: '2026.3', code: 'ESTU037-17', name: 'Sistemas de Tratamento de Água', category: 'OL', credits: 3, concept: '-', status: 'Matriculada' }
-      ];
+      state.courses = QUAD_2026_3_COURSES.map((c) => ({ ...c }));
       saveState();
       syncProfileAndBaseInputs();
       renderExtractedSummary();
