@@ -1,8 +1,12 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Simulador UFABC — Início, Histórico &amp; Simulador CR/CAIK</title>
   <style>
     /* ==========================================================================
-       DESIGN TOKENS & DARK PURPLE-VIOLET THEME (#0B0614 / #140B24)
+       DESIGN TOKENS & TEMA DARK ROXO/VIOLETA (#0B0614 / #140B24)
        ========================================================================== */
     :root {
       --bg-primary: #0B0614;
@@ -11,10 +15,10 @@
       --bg-input: #07030E;
       --bg-hover: rgba(139, 92, 246, 0.14);
 
-      --border-soft: rgba(168, 85, 247, 0.22);
-      --border-accent: rgba(217, 70, 239, 0.52);
+      --border-soft: rgba(168, 85, 247, 0.24);
+      --border-accent: rgba(217, 70, 239, 0.55);
 
-      --text-main: #F8F5FF;
+      --text-main: #F5F3FF;
       --text-muted: #C4B5FD;
       --text-dim: #927FC4;
 
@@ -22,7 +26,63 @@
       --accent-purple: #A855F7;
       --accent-magenta: #D946EF;
       --accent-pink: #F0ABFC;
-<!-- ... existing code ... -->
+
+      --ok-bg: rgba(16, 185, 129, 0.16);
+      --ok-border: rgba(52, 211, 153, 0.45);
+      --ok-text: #6EE7B7;
+
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --warn-border: rgba(251, 191, 36, 0.45);
+      --warn-text: #FCD34D;
+
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --danger-border: rgba(248, 113, 113, 0.45);
+      --danger-text: #FCA5A5;
+
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(139, 92, 246, 0.20), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(217, 70, 239, 0.16), transparent 34%),
+        var(--bg-primary);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* ==========================================================================
+       HEADER & NAVEGAÇÃO
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 6, 20, 0.90);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
     .header-inner {
       display: flex;
       flex-wrap: wrap;
@@ -43,26 +103,35 @@
       height: 44px;
       border-radius: 13px;
       background: linear-gradient(135deg, var(--accent-violet), var(--accent-magenta));
-      display: grid;
-      place-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-weight: 800;
-      font-size: 15px;
+      font-size: 14px;
       color: #FFFFFF;
-      box-shadow: 0 8px 22px rgba(139, 92, 246, 0.38);
+      box-shadow: 0 8px 22px rgba(139, 92, 246, 0.40);
       flex-shrink: 0;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: clamp(1.04rem, 2.1vw, 1.38rem);
+      font-size: clamp(1.02rem, 2.1vw, 1.36rem);
       font-weight: 800;
       letter-spacing: -0.02em;
+      color: var(--text-main);
     }
 
     .brand p {
       margin: 2px 0 0;
-      font-size: 0.77rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
     }
 
     .nav-tabs {
@@ -70,32 +139,40 @@
       flex-wrap: wrap;
       gap: 6px;
       padding: 4px;
+      margin-bottom: 12px;
       border-radius: 12px;
       background: var(--bg-secondary);
       border: 1px solid var(--border-soft);
     }
 
     .tab-btn {
-      padding: 7px 13px;
+      padding: 8px 14px;
       border-radius: 9px;
       border: 1px solid transparent;
       background: transparent;
       color: var(--text-muted);
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.16s ease;
     }
 
     .tab-btn:hover {
       color: var(--text-main);
-      background: rgba(139, 92, 246, 0.12);
+      background: rgba(139, 92, 246, 0.14);
     }
 
     .tab-btn.active {
       background: linear-gradient(135deg, var(--accent-violet), var(--accent-magenta));
       color: #FFFFFF;
-      box-shadow: 0 4px 14px rgba(168, 85, 247, 0.32);
+      box-shadow: 0 4px 14px rgba(168, 85, 247, 0.36);
+    }
+
+    /* ==========================================================================
+       MAIN LAYOUT & CARDS
+       ========================================================================== */
+    main {
+      padding: 20px 0 48px;
     }
 
     .tab-panel {
@@ -108,37 +185,183 @@
       gap: 20px;
     }
 
-    .profile-banner {
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .section-head {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
-      padding: 14px 18px;
-      border-radius: var(--radius-lg);
-      background: linear-gradient(120deg, rgba(139, 92, 246, 0.16), rgba(217, 70, 239, 0.12));
-      border: 1px solid var(--border-accent);
+      margin-bottom: 16px;
     }
 
-    .profile-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
+    .kicker {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-pink);
+      margin-bottom: 3px;
     }
 
-    .profile-chip {
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(11, 6, 20, 0.75);
-      border: 1px solid var(--border-soft);
-      font-size: 0.76rem;
-      font-weight: 600;
+    .section-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
       color: var(--text-main);
     }
 
+    .section-sub {
+      margin: 4px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent-magenta);
+      box-shadow: 0 0 0 3px rgba(217, 70, 239, 0.20);
+    }
+
+    .input-compact, .select-compact {
+      padding: 6px 8px;
+      font-size: 0.8rem;
+      border-radius: 7px;
+    }
+
+    .textarea {
+      min-height: 165px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.45;
+    }
+
+    /* ==========================================================================
+       BOTÕES & BADGES
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      border-color: var(--accent-purple);
+      background: #271546;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.76rem;
+    }
+
+    .btn-primary {
+      border: none;
+      background: linear-gradient(135deg, var(--accent-violet), var(--accent-magenta));
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(139, 92, 246, 0.35);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-danger {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.28);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .badge-OBR { background: rgba(139, 92, 246, 0.24); color: #DDD6FE; border: 1px solid rgba(139, 92, 246, 0.5); }
+    .badge-OL  { background: rgba(168, 85, 247, 0.24); color: #E9D5FF; border: 1px solid rgba(168, 85, 247, 0.5); }
+    .badge-LIV { background: rgba(217, 70, 239, 0.22); color: #F5D0FE; border: 1px solid rgba(217, 70, 239, 0.5); }
+    .badge-EXT { background: rgba(16, 185, 129, 0.20); color: #A7F3D0; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .badge-ATC { background: rgba(56, 189, 248, 0.20); color: #BAE6FD; border: 1px solid rgba(56, 189, 248, 0.45); }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
+    .pill-ok   { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+
+    /* ==========================================================================
+       CARDS ESPECÍFICOS: MAPA PÓS-BC&T, BANNER & KPIs
+       ========================================================================== */
     .course-map-card {
-      margin-top: 14px;
+      margin-top: 16px;
       padding: 16px;
       border-radius: var(--radius-md);
       background: rgba(11, 6, 20, 0.72);
@@ -153,88 +376,331 @@
     }
 
     .course-map-box {
-      padding: 11px 13px;
+      padding: 12px;
       border-radius: var(--radius-sm);
       background: var(--bg-secondary);
       border: 1px solid var(--border-soft);
-      font-size: 0.8rem;
+      font-size: 0.82rem;
+      color: var(--text-main);
     }
 
     .course-map-box strong {
       display: block;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       text-transform: uppercase;
       color: var(--accent-pink);
       margin-bottom: 4px;
+      letter-spacing: 0.05em;
     }
 
     .rec-tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 7px;
       margin-top: 10px;
     }
 
     .rec-tag {
-      padding: 4px 9px;
+      padding: 5px 10px;
       border-radius: 8px;
-      background: rgba(139, 92, 246, 0.18);
+      background: rgba(139, 92, 246, 0.20);
       border: 1px solid var(--border-soft);
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       color: var(--text-main);
       cursor: pointer;
+      transition: all 0.14s ease;
     }
 
     .rec-tag:hover {
       border-color: var(--accent-magenta);
-      background: rgba(217, 70, 239, 0.22);
-    }
-
-    textarea.textarea {
-      width: 100%;
-      min-height: 168px;
-      padding: 11px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-soft);
-      background: var(--bg-input);
-      color: var(--text-main);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.78rem;
-      line-height: 1.45;
-      resize: vertical;
-      outline: none;
-    }
-
-    textarea.textarea:focus {
-      border-color: var(--accent-magenta);
-      box-shadow: 0 0 0 3px rgba(217, 70, 239, 0.18);
+      background: rgba(217, 70, 239, 0.26);
     }
 
     .parse-summary {
       margin-top: 12px;
       padding: 12px 14px;
       border-radius: var(--radius-sm);
-      background: rgba(11, 6, 20, 0.8);
+      background: rgba(11, 6, 20, 0.82);
       border: 1px solid var(--border-soft);
-      font-size: 0.79rem;
+      font-size: 0.8rem;
       color: var(--text-muted);
     }
 
-<!-- ... existing code ... -->
-      <div class="header-actions">
-        <button type="button" class="btn btn-sm" onclick="exportStateJSON()">Exportar JSON</button>
-        <label class="btn btn-sm" style="cursor:pointer;">
-          Importar JSON
-          <input type="file" id="json-file-input" accept=".json,application/json" style="display:none;" onchange="importStateJSON(event)" />
-        </label>
-        <button type="button" class="btn btn-sm btn-danger" onclick="resetToDefault()">Resetar</button>
-      </div>
-    </div>
+    .base-footer-bar {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(139, 92, 246, 0.12);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+    }
 
-    <div class="container" style="padding-bottom: 10px;">
+    .profile-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(120deg, rgba(139, 92, 246, 0.20), rgba(217, 70, 239, 0.14));
+      border: 1px solid var(--border-accent);
+    }
+
+    .profile-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .profile-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(11, 6, 20, 0.8);
+      border: 1px solid var(--border-soft);
+      font-size: 0.78rem;
+      color: var(--text-main);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-box {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(160deg, rgba(29, 16, 51, 0.96), rgba(20, 11, 36, 0.96));
+      border: 1px solid var(--border-soft);
+    }
+
+    .kpi-label {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .kpi-val {
+      font-size: clamp(1.38rem, 2.3vw, 1.85rem);
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 6px 0 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-desc {
+      font-size: 0.74rem;
+      color: var(--text-dim);
+    }
+
+    .progress-card {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(11, 6, 20, 0.68);
+      border: 1px solid var(--border-soft);
+    }
+
+    .progress-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: #21123B;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-violet), var(--accent-purple), var(--accent-magenta));
+      transition: width 0.35s ease;
+    }
+
+    /* ==========================================================================
+       TABELAS
+       ========================================================================== */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
+      background: rgba(11, 6, 20, 0.52);
+    }
+
+    table.sim-table {
+      width: 100%;
+      min-width: 960px;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    table.sim-table th,
+    table.sim-table td {
+      padding: 10px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(168, 85, 247, 0.14);
+      vertical-align: middle;
+    }
+
+    table.sim-table thead th {
+      background: #1B0F30;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    table.sim-table tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    table.sim-table tfoot tr.summary-row td {
+      background: rgba(29, 16, 51, 0.88);
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    table.sim-table tfoot tr.closing-highlight td {
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.28), rgba(217, 70, 239, 0.24));
+      border-top: 2px solid var(--accent-purple);
+      border-bottom: 2px solid var(--accent-magenta);
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .empty-msg {
+      text-align: center !important;
+      padding: 28px 16px !important;
+      color: var(--text-muted);
+    }
+
+    .legend-note {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(11, 6, 20, 0.65);
+      border: 1px solid var(--border-soft);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .catalog-filters {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .catalog-filters {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mini-bar-bg {
+      margin-top: 5px;
+      width: 150px;
+      height: 6px;
+      border-radius: 999px;
+      background: #201138;
+      overflow: hidden;
+    }
+
+    .mini-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-violet), var(--accent-magenta));
+    }
+
+    /* ==========================================================================
+       FOOTER & TOAST
+       ========================================================================== */
+    footer {
+      text-align: center;
+      padding: 20px 16px 32px;
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      border-top: 1px solid rgba(168, 85, 247, 0.14);
+    }
+
+    .toast-container {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: 11px 16px;
+      border-radius: 10px;
+      background: #1E1136;
+      border: 1px solid var(--border-accent);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      animation: fadeInUp 0.2s ease;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="container">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-badge">UF</div>
+          <div>
+            <h1>Simulador UFABC — Início, Histórico &amp; Simulador CR/CAIK</h1>
+            <p>100% offline • Sem dependências externas • Funciona direto no GitHub Pages</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="btn btn-sm" onclick="exportStateJSON()">Exportar JSON</button>
+          <label class="btn btn-sm" style="cursor:pointer; margin:0;">
+            Importar JSON
+            <input type="file" id="json-file-input" accept=".json,application/json" style="display:none;" onchange="importStateJSON(event)" />
+          </label>
+          <button type="button" class="btn btn-sm btn-danger" onclick="resetToDefault()">Resetar</button>
+        </div>
+      </div>
+
       <nav class="nav-tabs" role="tablist" aria-label="Navegação principal">
         <button type="button" class="tab-btn active" id="tab-btn-inicio" role="tab" aria-selected="true" onclick="switchTab('inicio')">
-          1. Início &amp; Histórico
+          1. Início
         </button>
         <button type="button" class="tab-btn" id="tab-btn-simulador" role="tab" aria-selected="false" onclick="switchTab('simulador')">
           2. Simulador CR &amp; Grade
@@ -251,36 +717,37 @@
 
   <main class="container">
     <!-- ======================================================================
-         ABA 1: INÍCIO, PERFIL, MAPA DE CURSOS PÓS-BC&T & LEITOR SIGAA
+         ABA 1: INÍCIO (CADASTRO, MAPA PÓS-BC&T & HISTÓRICO SIGAA)
          ====================================================================== -->
     <section id="tab-inicio" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-inicio">
       <div class="card">
         <div class="section-head">
           <div>
-            <span class="kicker">Boas-vindas &amp; Mapeamento UFABC</span>
-            <h2 class="section-title">Seu Perfil, Campus/Turno e Curso Pós-BC&amp;T</h2>
-            <p class="section-sub">Simulador aberto para qualquer estudante da UFABC. Escolha seu curso após o BC&amp;T para mapear campus, exigências e disciplinas recomendadas.</p>
+            <span class="kicker">Passo 1 • Perfil do Estudante</span>
+            <h2 class="section-title">Seu Nome, Campus/Turno e Curso Pós-BC&amp;T</h2>
+            <p class="section-sub">Aberto para qualquer estudante da UFABC. Selecione seu curso após o BC&amp;T para ver as disciplinas recomendadas da trilha.</p>
           </div>
         </div>
 
-        <div class="base-grid">
+        <div class="form-grid">
           <div>
-            <label for="profile-name">Seu Nome</label>
+            <label for="profile-name">Nome</label>
             <input type="text" id="profile-name" class="input" placeholder="Ex.: Ana Beatriz / Lucas Silva" oninput="handleProfileChange()" />
           </div>
           <div>
-            <label for="profile-campus">Campus e Turno</label>
+            <label for="profile-campus">Campus / Turno</label>
             <select id="profile-campus" class="select" onchange="handleProfileChange()">
-              <option value="Santo André — Noturno">Santo André — Noturno</option>
-              <option value="Santo André — Diurno">Santo André — Diurno</option>
-              <option value="São Bernardo — Noturno">São Bernardo — Noturno</option>
-              <option value="São Bernardo — Diurno">São Bernardo — Diurno</option>
+              <option value="Santo André Noturno">Santo André Noturno</option>
+              <option value="Santo André Diurno">Santo André Diurno</option>
+              <option value="São Bernardo Noturno">São Bernardo Noturno</option>
+              <option value="São Bernardo Diurno">São Bernardo Diurno</option>
             </select>
           </div>
           <div style="grid-column: span 2;">
-            <label for="profile-post-bct">Curso Pretendido Depois do BC&amp;T</label>
+            <label for="profile-post-bct">Curso pós-BC&amp;T / Trilha</label>
             <select id="profile-post-bct" class="select" onchange="handlePostBCTChange()">
-              <option value="Engenharia Aeroespacial">Engenharia Aeroespacial</option>
+              <option value="Apenas BC&amp;T">Apenas BC&amp;T</option>
+              <option value="Engenharia Aeroespacial" selected>Engenharia Aeroespacial</option>
               <option value="Engenharia de Gestão">Engenharia de Gestão</option>
               <option value="Engenharia Biomédica">Engenharia Biomédica</option>
               <option value="Engenharia da Informação">Engenharia da Informação</option>
@@ -293,7 +760,6 @@
               <option value="Matemática">Matemática</option>
               <option value="Biotecnologia">Biotecnologia</option>
               <option value="Neurociência">Neurociência</option>
-              <option value="Apenas BC&amp;T">Apenas BC&amp;T (Bacharelado em Ciência e Tecnologia)</option>
             </select>
           </div>
         </div>
@@ -301,52 +767,46 @@
         <div id="post-bct-map-card" class="course-map-card"></div>
       </div>
 
-      <div class="top-grid">
+      <div class="two-col-grid">
         <div class="card">
           <div class="section-head">
             <div>
-              <span class="kicker">Extração Automática do SIGAA</span>
-              <h2 class="section-title">Histórico Escolar ou Matrícula (SIGAA)</h2>
-              <p class="section-sub">Cole o texto do seu Histórico/Matrícula ou importe um arquivo <code>.txt</code> / <code>.csv</code> para extrair disciplinas, conceitos e coeficientes.</p>
+              <span class="kicker">Passo 2 • Importar do SIGAA</span>
+              <h2 class="section-title">Colar Histórico Escolar / Matrícula</h2>
+              <p class="section-sub">Extrai automaticamente CR, CA, CP, CAIK e horas OBR/OL/LIV/EXT/ATC quando presentes no texto.</p>
             </div>
-            <div class="header-actions">
-              <label class="btn btn-sm" style="cursor:pointer;">
-                Arquivo .TXT/.CSV
-                <input type="file" id="sigaa-file-input" accept=".txt,.csv,text/plain,text/csv" style="display:none;" onchange="handleSigaaFile(event)" />
-              </label>
-              <button type="button" class="btn btn-sm" onclick="fillSigaaSample()">Exemplo Rápido</button>
-            </div>
+            <button type="button" class="btn btn-sm" onclick="loadQuickExample()">Carregar exemplo rápido</button>
           </div>
 
-          <label for="sigaa-raw-input">Texto copiado do SIGAA (Histórico Escolar ou Solicitação/Comprovante de Matrícula)</label>
-          <textarea id="sigaa-raw-input" class="textarea" placeholder="Cole aqui as linhas do seu histórico ou matrícula do SIGAA. Ex.:&#10;BCJ0203-15 - FENÔMENOS ELETROMAGNÉTICOS ... 5 ... 60 ... B ... APR&#10;BCN0405-15 - INTRODUÇÃO ÀS EQUAÇÕES DIFERENCIAIS ORDINÁRIAS ... 4 ... 48 ... C ... APR"></textarea>
+          <label for="sigaa-raw-input">Texto do Histórico Escolar / Matrícula do SIGAA</label>
+          <textarea id="sigaa-raw-input" class="textarea" placeholder="Cole aqui o texto do seu Histórico Escolar do SIGAA. Ex.:&#10;Coeficiente de Rendimento (CR) 1,8500&#10;Coeficiente de Aproveitamento (CA) 1,9200&#10;Obrigatórias: 840 h | Optativos: 120 h | Livres: 0 h | Extensionistas: 240 h | Complementares: 24 h"></textarea>
 
           <div class="header-actions" style="margin-top: 10px;">
-            <button type="button" class="btn btn-primary" onclick="parseSigaaTextAndApply()">Extrair Dados do Histórico/Matrícula</button>
+            <button type="button" class="btn btn-primary" onclick="analyzeSigaaHistory()">Analisar Histórico</button>
             <button type="button" class="btn btn-sm" onclick="clearSigaaText()">Limpar Texto</button>
           </div>
 
           <div id="sigaa-parse-feedback" class="parse-summary">
-            Nenhum texto extraído nesta sessão ainda. Cole o texto do SIGAA e clique em <strong>Extrair Dados do Histórico/Matrícula</strong> ou ajuste os campos ao lado.
+            Cole seu histórico acima e clique em <strong>Analisar Histórico</strong>, ou preencha os campos manuais ao lado.
           </div>
         </div>
 
         <div class="card">
           <div class="section-head">
             <div>
-              <span class="kicker">Base Consolidada</span>
-              <h2 class="section-title">Dados Base &amp; Atividades</h2>
-              <p class="section-sub">Preenchidos automaticamente pelo leitor ou editados manualmente.</p>
+              <span class="kicker">Passo 3 • Base Consolidada</span>
+              <h2 class="section-title">Campos Manuais Editáveis</h2>
+              <p class="section-sub">Revise ou digite seus números acumulados antes de simular.</p>
             </div>
           </div>
 
-          <div class="base-grid">
+          <div class="form-grid">
             <div>
               <label for="input-base-credits">Créditos Base</label>
               <input type="number" id="input-base-credits" class="input" min="0" step="1" oninput="handleBaseChange()" />
             </div>
             <div>
-              <label for="input-base-points">Pontos Ponderados Base</label>
+              <label for="input-base-points">Pontos Base</label>
               <input type="number" id="input-base-points" class="input" min="0" step="0.1" oninput="handleBaseChange()" />
             </div>
             <div>
@@ -354,7 +814,7 @@
               <input type="number" id="input-base-ch" class="input" min="0" step="12" oninput="handleBaseChange()" />
             </div>
             <div>
-              <label for="input-base-ch-req">CH Exigida Disciplinas (h)</label>
+              <label for="input-base-ch-req">CH Exigida BC&amp;T (h)</label>
               <input type="number" id="input-base-ch-req" class="input" min="1" step="12" oninput="handleBaseChange()" />
             </div>
             <div>
@@ -362,11 +822,11 @@
               <input type="number" id="input-base-ca" class="input" min="0" max="4" step="0.0001" oninput="handleBaseChange()" />
             </div>
             <div>
-              <label for="input-base-ext">EXT Integralizada (h)</label>
+              <label for="input-base-ext">EXT Base (h)</label>
               <input type="number" id="input-base-ext" class="input" min="0" step="1" oninput="handleBaseChange()" />
             </div>
             <div>
-              <label for="input-base-atc">ATC Integralizada (h)</label>
+              <label for="input-base-atc">ATC Base (h)</label>
               <input type="number" id="input-base-atc" class="input" min="0" step="1" oninput="handleBaseChange()" />
             </div>
           </div>
@@ -377,8 +837,8 @@
           </div>
 
           <div style="margin-top: 16px;">
-            <button type="button" class="btn btn-primary" style="width: 100%; padding: 12px 16px; font-size: 0.9rem;" onclick="saveAndGoToSimulator()">
-              Salvar e Simular com Meus Dados →
+            <button type="button" class="btn btn-primary" style="width: 100%; padding: 12px 16px; font-size: 0.92rem;" onclick="saveAndGoToSimulator()">
+              Salvar e Ir para o Simulador →
             </button>
           </div>
         </div>
@@ -391,19 +851,17 @@
     <section id="tab-simulador" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-simulador">
       <div class="profile-banner">
         <div class="profile-chips">
-          <span class="profile-chip">Estudante: <strong id="banner-student-name">Estudante UFABC</strong></span>
-          <span class="profile-chip">Campus/Turno: <strong id="banner-campus">Santo André — Noturno</strong></span>
+          <span class="profile-chip">Aluno(a): <strong id="banner-student-name">Estudante UFABC</strong></span>
+          <span class="profile-chip">Campus/Turno: <strong id="banner-campus">Santo André Noturno</strong></span>
           <span class="profile-chip">Pós-BC&amp;T: <strong id="banner-post-bct">Engenharia Aeroespacial</strong></span>
         </div>
         <div class="header-actions">
-          <button type="button" class="btn btn-sm" onclick="switchTab('inicio')">← Editar Perfil / Histórico</button>
-          <button type="button" class="btn btn-sm btn-primary" onclick="suggestGradeForProfile()">
-            Gerar / Sugerir Grade Pós-Histórico
-          </button>
+          <button type="button" class="btn btn-sm" onclick="switchTab('inicio')">← Editar Perfil</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="suggestGradeForCourse()">Sugerir Grade do Curso</button>
         </div>
       </div>
 
-      <section class="card" aria-label="Indicadores em tempo real">
+      <section class="card">
         <div class="section-head">
           <div>
             <span class="kicker">Painel Dinâmico</span>
@@ -421,7 +879,7 @@
           <div class="kpi-box">
             <span class="kpi-label">CAIK Projetado <span id="pill-caik" class="pill pill-warn">Meta ≥ 2,0000</span></span>
             <div class="kpi-val" id="kpi-caik">0,0000</div>
-            <div class="kpi-desc">Referência de colação: CAIK ≥ 2,0000</div>
+            <div class="kpi-desc">Referência de colação: ≥ 2,0000</div>
           </div>
 
           <div class="kpi-box">
@@ -432,20 +890,20 @@
 
           <div class="kpi-box">
             <span class="kpi-label">CH Faltante Disciplinas (h)</span>
-            <div class="kpi-val" id="kpi-ch-rem">0 h</div>
-            <div class="kpi-desc" id="kpi-ch-rem-sub">Restante nas disciplinas</div>
+            <div class="kpi-val" id="kpi-ch-rem">2112 h</div>
+            <div class="kpi-desc" id="kpi-ch-rem-sub">Meta: 2112 h</div>
           </div>
 
           <div class="kpi-box">
             <span class="kpi-label">Coeficiente de Progressão (CP) <span id="pill-cp" class="pill pill-warn">Meta 1,0000</span></span>
             <div class="kpi-val" id="kpi-cp">0,0000</div>
-            <div class="kpi-desc">CH Integralizada / CH Exigida (máx. 1,0000)</div>
+            <div class="kpi-desc">CH Integralizada / CH Exigida</div>
           </div>
         </div>
 
         <div class="progress-card">
           <div class="progress-top">
-            <span>Progresso de Carga Horária (Total 2.400 h BC&amp;T)</span>
+            <span>Progresso Total BC&amp;T (2.400 h)</span>
             <strong id="total-2400-label">0% (0 h / 2.400 h)</strong>
           </div>
           <div class="progress-bar-bg">
@@ -454,22 +912,15 @@
         </div>
       </section>
 
-      <section class="card" aria-label="Disciplinas planejadas e cursadas">
+      <section class="card">
         <div class="section-head">
           <div>
-            <span class="kicker">Grade Simulada</span>
-            <h2 class="section-title">Disciplinas Planejadas / Cursadas</h2>
-            <p class="section-sub">Altere Créditos, Conceito (incluindo vazio <code>""</code> e <code>"-"</code>), Categoria ou Status para recalcular tudo automaticamente.</p>
+            <span class="kicker">Tabela Editável</span>
+            <h2 class="section-title">Grade de Disciplinas &amp; Simulação de Notas</h2>
+            <p class="section-sub">Edite Quadrimestre, Créditos, Conceito (<code>-</code>, A, B, C, D, F, O, E) ou Status para recalcular tudo instantaneamente.</p>
           </div>
           <div class="header-actions">
-            <select id="sim-filter-cat" class="select select-compact" style="width: 145px;" onchange="renderCoursesTable()">
-              <option value="ALL">Todas categorias</option>
-              <option value="OBR">OBR</option>
-              <option value="OL">OL</option>
-              <option value="LIV">LIV</option>
-              <option value="EXT">EXT</option>
-            </select>
-            <button type="button" class="btn btn-sm" onclick="addBlankCourseRow()">+ Nova Linha</button>
+            <button type="button" class="btn btn-sm btn-primary" onclick="addBlankCourseRow()">+ Adicionar Disciplina</button>
             <button type="button" class="btn btn-sm" onclick="clearCoursesTable()">Limpar Grade</button>
           </div>
         </div>
@@ -478,16 +929,17 @@
           <table class="sim-table">
             <thead>
               <tr>
+                <th>Quadrimestre</th>
                 <th>Código</th>
                 <th>Disciplina</th>
                 <th>Categoria</th>
                 <th>Créditos</th>
                 <th>CH (h)</th>
                 <th>Conceito</th>
-                <th>Pts. Conc.</th>
-                <th>Pts. Pond.</th>
+                <th>Valor Conceito</th>
+                <th>Pontos Pond.</th>
                 <th>Status</th>
-                <th>Ação</th>
+                <th>Remover</th>
               </tr>
             </thead>
             <tbody id="courses-tbody"></tbody>
@@ -496,35 +948,35 @@
         </div>
 
         <div class="legend-note">
-          <strong>Legenda &amp; Fechamento:</strong> OBR = Obrigatória | OL = Opção Limitada | LIV = Livre Escolha | EXT = Extensão. A linha de complementação calcula automaticamente as horas faltantes para atingir a CH exigida em disciplinas.
+          <strong>Fechamento Consolidado:</strong> OBR = Obrigatória (1.008h) | OL = Opção Limitada (384h) | LIV = Livre Escolha (720h) | EXT = Extensão (240h) | ATC = Complementares (48h). Total BC&amp;T = 2.400h.
         </div>
       </section>
     </section>
 
     <!-- ======================================================================
-         ABA 3: HORAS FALTANTES POR CATEGORIA
+         ABA 3: HORAS FALTANTES
          ====================================================================== -->
     <section id="tab-horas" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-horas">
       <div class="card">
         <div class="section-head">
           <div>
-            <span class="kicker">Integralização por Categoria</span>
-            <h2 class="section-title">Horas Faltantes (OBR, OL, LIV, EXT, ATC)</h2>
-            <p class="section-sub">Disciplinas marcadas como <strong>Aprovada</strong> contabilizam automaticamente; ajuste horas extras em <strong>EXT</strong> e <strong>ATC</strong> conforme necessário.</p>
+            <span class="kicker">Integralização BC&amp;T (2.400 h)</span>
+            <h2 class="section-title">Controle Dinâmico de Horas Faltantes</h2>
+            <p class="section-sub">Disciplinas marcadas como <strong>Aprovada</strong> na aba Simulador abatem automaticamente. Para <strong>EXT</strong> e <strong>ATC</strong>, informe horas adicionais entregues.</p>
           </div>
         </div>
 
         <div class="table-scroll">
-          <table class="sim-table" style="min-width: 740px;">
+          <table class="sim-table" style="min-width: 760px;">
             <thead>
               <tr>
                 <th>Categoria</th>
-                <th>Descrição</th>
+                <th>Descrição &amp; Progresso</th>
                 <th>Exigido (h)</th>
-                <th>Base Histórica (h)</th>
+                <th>Base (h)</th>
                 <th>Aprovadas / Extra (h)</th>
                 <th>Integralizado (h)</th>
-                <th>Faltante Real (h)</th>
+                <th>Faltante (h)</th>
               </tr>
             </thead>
             <tbody id="category-hours-tbody"></tbody>
@@ -535,23 +987,23 @@
     </section>
 
     <!-- ======================================================================
-         ABA 4: CATÁLOGO UFABC & DISCIPLINA PERSONALIZADA
+         ABA 4: CATÁLOGO UFABC
          ====================================================================== -->
     <section id="tab-catalogo" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-catalogo">
       <div class="card">
         <div class="section-head">
           <div>
-            <span class="kicker">Catálogo Completo UFABC</span>
+            <span class="kicker">Catálogo UFABC</span>
             <h2 class="section-title">Disciplinas do BC&amp;T e Cursos Pós-BC&amp;T</h2>
-            <p class="section-sub">Filtre por código, nome, categoria ou curso/eixo da UFABC e adicione direto à sua simulação.</p>
+            <p class="section-sub">Pesquise e filtre por código, nome, categoria (OBR, OL, LIV) ou curso e adicione à sua grade com um clique.</p>
           </div>
-          <span id="catalog-results-label" style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">0 disciplinas</span>
+          <span id="catalog-count" style="font-size:0.82rem; font-weight:700; color:var(--text-muted);">0 disciplinas</span>
         </div>
 
         <div class="catalog-filters">
           <div>
-            <label for="filter-search">Buscar (código ou nome)</label>
-            <input type="search" id="filter-search" class="input" placeholder="Ex.: Aerodinâmica, IA, Redes, Bioquímica, BCJ0203..." oninput="renderCatalog()" />
+            <label for="filter-search">Buscar por código ou nome</label>
+            <input type="search" id="filter-search" class="input" placeholder="Ex.: Fenômenos, Aerodinâmica, BCN0405, Algoritmos..." oninput="renderCatalog()" />
           </div>
           <div>
             <label for="filter-cat">Categoria</label>
@@ -560,11 +1012,10 @@
               <option value="OBR">OBR — Obrigatória</option>
               <option value="OL">OL — Opção Limitada</option>
               <option value="LIV">LIV — Livre Escolha</option>
-              <option value="EXT">EXT — Extensão</option>
             </select>
           </div>
           <div>
-            <label for="filter-area">Curso / Eixo UFABC</label>
+            <label for="filter-area">Curso / Trilha</label>
             <select id="filter-area" class="select" onchange="renderCatalog()">
               <option value="ALL">Todos</option>
               <option value="BC&amp;T">BC&amp;T</option>
@@ -585,7 +1036,7 @@
             </select>
           </div>
           <div>
-            <button type="button" class="btn" onclick="resetCatalogFilters()">Limpar Filtros</button>
+            <button type="button" class="btn" onclick="resetCatalogFilters()">Limpar</button>
           </div>
         </div>
 
@@ -595,286 +1046,204 @@
               <tr>
                 <th>Código</th>
                 <th>Disciplina</th>
-                <th>TPI</th>
                 <th>Créd.</th>
                 <th>CH (h)</th>
-                <th>Cat.</th>
-                <th>Curso / Eixo</th>
+                <th>Categoria</th>
+                <th>Curso / Trilha</th>
                 <th>Ação</th>
               </tr>
             </thead>
             <tbody id="catalog-tbody"></tbody>
           </table>
         </div>
-
-        <div class="custom-panel">
-          <div style="margin-bottom:10px;">
-            <strong style="font-size:0.9rem;">Adicionar Nova Disciplina Personalizada</strong>
-            <p style="margin:2px 0 0; font-size:0.76rem; color:var(--text-muted);">
-              Adicione qualquer disciplina avulsa com código, nome, créditos, categoria e conceito inicial.
-            </p>
-          </div>
-
-          <form onsubmit="handleAddCustomCourse(event)" class="custom-grid">
-            <div>
-              <label for="new-code">Código</label>
-              <input type="text" id="new-code" class="input" placeholder="Ex.: ESZS012-17" required />
-            </div>
-            <div style="grid-column: span 2;">
-              <label for="new-name">Nome da Disciplina</label>
-              <input type="text" id="new-name" class="input" placeholder="Ex.: Mecânica do Voo I" required />
-            </div>
-            <div>
-              <label for="new-credits">Créditos</label>
-              <input type="number" id="new-credits" class="input" min="0" max="20" step="1" value="4" required />
-            </div>
-            <div>
-              <label for="new-cat">Categoria</label>
-              <select id="new-cat" class="select">
-                <option value="OBR">OBR</option>
-                <option value="OL">OL</option>
-                <option value="LIV" selected>LIV</option>
-                <option value="EXT">EXT</option>
-              </select>
-            </div>
-            <div>
-              <label for="new-concept">Conceito</label>
-              <select id="new-concept" class="select">
-                <option value="" selected>(vazio)</option>
-                <option value="-">-</option>
-                <option value="A">A (4)</option>
-                <option value="B">B (3)</option>
-                <option value="C">C (2)</option>
-                <option value="D">D (1)</option>
-                <option value="F">F (0)</option>
-                <option value="O">O (0)</option>
-                <option value="E">E (0)</option>
-              </select>
-            </div>
-            <div>
-              <button type="submit" class="btn btn-primary" style="width:100%;">+ Adicionar</button>
-            </div>
-          </form>
-        </div>
       </div>
     </section>
   </main>
 
   <footer>
-    Simulador UFABC — Início, Histórico &amp; Simulador CR/CAIK • Dados salvos localmente no navegador por perfil com suporte a JSON.
+    Simulador UFABC — Início, Histórico &amp; Simulador CR/CAIK • Dados salvos localmente no navegador via <code>localStorage</code> com suporte a JSON.
   </footer>
 
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
   <script>
-    /* ========================================================================
-       UFABC POST-BCT COURSES MAP & CATALOG
-       ======================================================================== */
-    const STORAGE_KEY = 'simulador_ufabc_multi_v1';
+    /* ==========================================================================
+       DADOS DO MAPA UFABC & CATÁLOGO
+       ========================================================================== */
+    var STORAGE_KEY = 'simulador_ufabc_standalone_v1';
 
-    const POST_BCT_MAP = {
+    var POST_BCT_MAP = {
+      'Apenas BC&T': {
+        campus: 'Santo André ou São Bernardo',
+        focus: 'Conclusão do Bacharelado em Ciência e Tecnologia com base científica interdisciplinar.',
+        requirements: '2.112h em disciplinas (1.008h OBR, 384h OL, 720h LIV) + Projeto Dirigido + 240h EXT + 48h ATC.',
+        recommendedCodes: ['BCS0002-15', 'BCN0405-15', 'BCJ0203-15', 'BCK0103-15', 'NHT5004-15', 'ESZ1027-17']
+      },
       'Engenharia Aeroespacial': {
-        campus: 'São Bernardo / trilha com ofertas em SA e SBC',
+        campus: 'São Bernardo (com disciplinas em SA e SBC)',
         focus: 'Aerodinâmica, propulsão, estruturas aeroespaciais, dinâmica orbital e controle de voo.',
-        requirements: 'Projeto Dirigido no BC&T + Estágio Obrigatório e Trabalho de Graduação na trilha da engenharia.',
+        requirements: 'Projeto Dirigido no BC&T + Estágio Obrigatório e TCC na trilha de Engenharia Aeroespacial.',
         recommendedCodes: ['ESTO008-17', 'ESMA002-23', 'ESTS003-17', 'ESZS004-17', 'ESZS029-17', 'ESZS020-17']
       },
       'Engenharia de Gestão': {
         campus: 'São Bernardo do Campo',
-        focus: 'Gestão de operações, engenharia econômica, logística, estratégia e análise de processos.',
-        requirements: 'Projeto Dirigido no BC&T + estágio supervisionado e graduação/TCC de Engenharia de Gestão.',
+        focus: 'Gestão de operações, engenharia econômica, logística e análise de processos.',
+        requirements: 'Projeto Dirigido no BC&T + estágio supervisionado e TCC em Engenharia de Gestão.',
         recommendedCodes: ['ESMA002-23', 'ESZ0009-17', 'ESZE031-17', 'BIN0406-15', 'ESTM005-17']
       },
       'Engenharia Biomédica': {
         campus: 'São Bernardo do Campo',
-        focus: 'Instrumentação biomédica, bioengenharia, sinais/imagens e tecnologias aplicadas à saúde.',
-        requirements: 'Projeto Dirigido no BC&T + estágio na área de saúde/engenharia e trabalho de conclusão.',
+        focus: 'Instrumentação biomédica, bioengenharia, sinais/imagens e tecnologias em saúde.',
+        requirements: 'Projeto Dirigido no BC&T + estágio na área e trabalho de conclusão.',
         recommendedCodes: ['BCL0308-15', 'ESTO003-17', 'ESTA007-17', 'ESAE002-23', 'BCM0505-22']
       },
       'Engenharia da Informação': {
         campus: 'Santo André',
         focus: 'Sistemas de informação, redes, software, ciência de dados e arquitetura computacional.',
-        requirements: 'Projeto Dirigido no BC&T + estágio obrigatório e projeto de graduação em Engenharia da Informação.',
+        requirements: 'Projeto Dirigido no BC&T + estágio obrigatório e TCC em Engenharia da Informação.',
         recommendedCodes: ['BCM0505-22', 'BCM0506-15', 'BCMC001-17', 'BCMC003-17', 'ESZ1027-17']
       },
       'Engenharia de Energia': {
         campus: 'Santo André',
-        focus: 'Geração, transmissão, eficiência energética, termodinâmica aplicada e fontes renováveis.',
-        requirements: 'Projeto Dirigido no BC&T + estágio e graduação/TCC em Engenharia de Energia.',
+        focus: 'Geração, transmissão, eficiência energética, termodinâmica aplicada e renováveis.',
+        requirements: 'Projeto Dirigido no BC&T + estágio e TCC em Engenharia de Energia.',
         recommendedCodes: ['BCJ0205-15', 'BCJ0203-15', 'ESTO015-17', 'ESTO003-17', 'ESZE031-17']
       },
       'Engenharia Ambiental e Urbana': {
         campus: 'São Bernardo do Campo',
         focus: 'Saneamento, gestão ambiental, geoprocessamento, mobilidade e planejamento urbano.',
-        requirements: 'Projeto Dirigido no BC&T + estágio e graduação/TCC em Engenharia Ambiental e Urbana.',
+        requirements: 'Projeto Dirigido no BC&T + estágio e TCC em Engenharia Ambiental e Urbana.',
         recommendedCodes: ['ESAU010-23', 'ESAU021-17', 'ESTU037-17', 'BCL0306-15', 'ESZP026-17']
       },
       'Ciência da Computação': {
         campus: 'Santo André',
         focus: 'Algoritmos, estruturas de dados, teoria da computação, sistemas e inteligência artificial.',
-        requirements: 'Projeto Dirigido no BC&T + requisitos curriculares e projeto de conclusão em Ciência da Computação.',
+        requirements: 'Projeto Dirigido no BC&T + específicas e projeto de conclusão em Computação.',
         recommendedCodes: ['BIS0005-15', 'BCM0504-15', 'BCM0505-22', 'BCMC001-17', 'BCMC002-17', 'BCMC003-17']
       },
       'Engenharia Mecânica': {
         campus: 'São Bernardo do Campo',
-        focus: 'Mecânica dos sólidos, fenômenos de transporte, processos de fabricação e projeto mecânico.',
-        requirements: 'Projeto Dirigido no BC&T + estágio obrigatório e trabalho de conclusão em Engenharia Mecânica.',
+        focus: 'Mecânica dos sólidos, fenômenos de transporte, fabricação e projeto mecânico.',
+        requirements: 'Projeto Dirigido no BC&T + estágio obrigatório e TCC em Engenharia Mecânica.',
         recommendedCodes: ['BCJ0204-15', 'ESTO008-17', 'ESTO011-17', 'ESTM005-17', 'ESTO015-17', 'ESTO016-17']
       },
       'Engenharia Elétrica': {
         campus: 'São Bernardo do Campo',
         focus: 'Circuitos elétricos, eletromagnetismo, controle, eletrônica e sistemas de potência.',
-        requirements: 'Projeto Dirigido no BC&T + estágio obrigatório e graduação/TCC em Engenharia Elétrica.',
+        requirements: 'Projeto Dirigido no BC&T + estágio obrigatório e TCC em Engenharia Elétrica.',
         recommendedCodes: ['BCJ0203-15', 'ESTO003-17', 'ESTA007-17', 'ESTA008-17', 'ESMA002-23']
       },
       'Física': {
         campus: 'Santo André',
-        focus: 'Mecânica quântica, eletromagnetismo avançado, termodinâmica estatística e física experimental.',
-        requirements: 'Projeto Dirigido no BC&T + componentes específicos e monografia/TCC do bacharelado em Física.',
-        recommendedCodes: ['BCK0103-15', 'BCJ0203-15', 'BCJ0205-15', 'BCN0405-15', 'BCN0403-15']
+        focus: 'Mecânica quântica, eletromagnetismo avançado, termodinâmica estatística e experimental.',
+        requirements: 'Projeto Dirigido no BC&T + específicas e monografia do bacharelado em Física.',
+        recommendedCodes: ['BCK0103-15', 'BCJ0203-15', 'BCJ0205-15', 'BCN0405-15', 'MCFB001-17']
       },
       'Matemática': {
         campus: 'Santo André',
         focus: 'Análise matemática, álgebra, equações diferenciais, probabilidade e modelagem.',
-        requirements: 'Projeto Dirigido no BC&T + componentes específicos e trabalho de conclusão em Matemática.',
-        recommendedCodes: ['BIS0003-15', 'BCN0402-15', 'BCN0407-15', 'BCN0405-15', 'MCTB001-17', 'BCN0406-15']
+        requirements: 'Projeto Dirigido no BC&T + específicas e trabalho de conclusão em Matemática.',
+        recommendedCodes: ['BIS0003-15', 'BCN0402-15', 'BCN0407-15', 'BCN0405-15', 'MCTB001-17', 'MCMB001-17']
       },
       'Biotecnologia': {
         campus: 'São Bernardo do Campo',
         focus: 'Bioquímica, biologia molecular, microbiologia, bioprocessos e biotecnologia aplicada.',
         requirements: 'Projeto Dirigido no BC&T + estágio e trabalho de conclusão em Biotecnologia.',
-        recommendedCodes: ['BCL0307-15', 'BCL0308-15', 'BCL0306-15', 'BIL0304-15', 'NHT5011-15']
+        recommendedCodes: ['BCL0307-15', 'BCL0308-15', 'BCL0306-15', 'BCBI001-17', 'NHT5011-15']
       },
       'Neurociência': {
         campus: 'São Bernardo do Campo',
-        focus: 'Neurobiologia, sistemas sensoriais, cognição, processamento neural e métodos experimentais.',
-        requirements: 'Projeto Dirigido no BC&T + componentes específicos e trabalho de conclusão em Neurociência.',
-        recommendedCodes: ['BCL0308-15', 'BIL0304-15', 'BIN0406-15', 'NHT5011-15', 'NHT5009-15']
-      },
-      'Apenas BC&T': {
-        campus: 'Santo André ou São Bernardo (conforme matrícula)',
-        focus: 'Conclusão do Bacharelado em Ciência e Tecnologia com base científica e interdisciplinar.',
-        requirements: 'Integralizar CH de disciplinas (2.112 h), Projeto Dirigido, Atividades Extensionistas (240 h) e Complementares (48 h).',
-        recommendedCodes: ['BCS0002-15', 'BCN0405-15', 'BCJ0203-15', 'BCK0103-15', 'NHT5004-15', 'ESZ1027-17']
+        focus: 'Neurobiologia, sistemas sensoriais, cognição, processamento neural e experimentação.',
+        requirements: 'Projeto Dirigido no BC&T + específicas e trabalho de conclusão em Neurociência.',
+        recommendedCodes: ['BCL0308-15', 'BIL0304-15', 'BIN0406-15', 'BCNI001-17', 'NHT5011-15']
       }
     };
 
-    const CONCEPT_MAP = {
-      A: 4,
-      B: 3,
-      C: 2,
-      D: 1,
-      F: 0,
-      O: 0,
-      E: 0
-    };
+    var CONCEPT_MAP = { A: 4, B: 3, C: 2, D: 1, F: 0, O: 0, E: 0 };
+    var APPROVED_CONCEPTS = { A: true, B: true, C: true, D: true };
 
-    const APPROVED_SET = new Set(['A', 'B', 'C', 'D']);
-    const FAILED_SET = new Set(['F', 'O', 'E']);
-
-    const CATEGORY_META = [
+    var CATEGORY_META = [
       { key: 'OBR', label: 'Obrigatórias', required: 1008, isManual: false },
-      { key: 'OL', label: 'Opções Limitadas', required: 384, isManual: false },
+      { key: 'OL',  label: 'Opções Limitadas', required: 384, isManual: false },
       { key: 'LIV', label: 'Livres Escolhas', required: 720, isManual: false },
       { key: 'EXT', label: 'Atividades Extensionistas', required: 240, isManual: true },
       { key: 'ATC', label: 'Atividades Complementares', required: 48, isManual: true }
     ];
 
-    const HUMAN_OR_LIGHT_CODES = new Set([
-      'NHT5004-15',
-      'NHT5011-15',
-      'NHT5009-15',
-      'ESZ1027-17',
-      'ESZE031-17',
-      'ESZ0009-17',
-      'ESZP026-17',
-      'ESAE002-23',
-      'BIQ0602-15',
-      'BIR0603-15'
-    ]);
-
-    const UFABC_CATALOG = [
+    var UFABC_CATALOG = [
       // BC&T
-      { code: 'BIS0003-15', name: 'Bases Matemáticas', tpi: '4-0-4', credits: 4, category: 'OBR', area: 'BC&T' },
-      { code: 'BIS0005-15', name: 'Bases Computacionais da Ciência', tpi: '0-2-2', credits: 2, category: 'OBR', area: 'BC&T' },
-      { code: 'BCS0001-15', name: 'Base Experimental das Ciências Naturais', tpi: '0-3-3', credits: 3, category: 'OBR', area: 'BC&T' },
-      { code: 'BIK0102-15', name: 'Estrutura da Matéria', tpi: '3-0-3', credits: 3, category: 'OBR', area: 'BC&T' },
-      { code: 'BIL0304-15', name: 'Evolução e Diversificação da Vida na Terra', tpi: '3-0-3', credits: 3, category: 'OBR', area: 'BC&T' },
-      { code: 'BIR0004-15', name: 'Bases Epistemológicas da Ciência Moderna', tpi: '3-0-3', credits: 3, category: 'OBR', area: 'BC&T' },
-      { code: 'BCL0306-15', name: 'Biodiversidade: Interações entre Organismos e Ambiente', tpi: '3-0-3', credits: 3, category: 'OBR', area: 'BC&T' },
-      { code: 'BCM0504-15', name: 'Natureza da Informação', tpi: '3-0-3', credits: 3, category: 'OBR', area: 'BC&T' },
-      { code: 'BCN0402-15', name: 'Funções de Uma Variável', tpi: '4-0-4', credits: 4, category: 'OBR', area: 'BC&T' },
-      { code: 'BCN0404-15', name: 'Geometria Analítica', tpi: '3-0-3', credits: 3, category: 'OBR', area: 'BC&T' },
-      { code: 'BCJ0204-15', name: 'Fenômenos Mecânicos', tpi: '5-0-5', credits: 5, category: 'OBR', area: 'BC&T' },
-      { code: 'BCJ0205-15', name: 'Fenômenos Térmicos', tpi: '4-0-4', credits: 4, category: 'OBR', area: 'BC&T' },
-      { code: 'BCL0307-15', name: 'Transformações Químicas', tpi: '3-2-5', credits: 5, category: 'OBR', area: 'BC&T' },
-      { code: 'BCM0505-22', name: 'Processamento da Informação', tpi: '2-2-4', credits: 4, category: 'OBR', area: 'BC&T' },
-      { code: 'BCN0407-15', name: 'Funções de Várias Variáveis', tpi: '4-0-4', credits: 4, category: 'OBR', area: 'BC&T' },
-      { code: 'BCJ0203-15', name: 'Fenômenos Eletromagnéticos', tpi: '3-2-5', credits: 5, category: 'OBR', area: 'BC&T' },
-      { code: 'BCM0506-15', name: 'Comunicação e Redes', tpi: '2-1-3', credits: 3, category: 'OBR', area: 'BC&T' },
-      { code: 'BCL0308-15', name: 'Bioquímica: Estrutura, Propriedades e Funções de Biomoléculas', tpi: '3-2-5', credits: 5, category: 'OBR', area: 'BC&T' },
-      { code: 'BIN0406-15', name: 'Introdução à Probabilidade e à Estatística', tpi: '3-0-3', credits: 3, category: 'OBR', area: 'BC&T' },
-      { code: 'BIQ0602-15', name: 'Estrutura e Dinâmica Social', tpi: '3-0-3', credits: 3, category: 'OBR', area: 'Humanidades / NHT' },
-      { code: 'BIR0603-15', name: 'Ciência, Tecnologia e Sociedade', tpi: '3-0-3', credits: 3, category: 'OBR', area: 'Humanidades / NHT' },
-      { code: 'BCN0405-15', name: 'Introdução às Equações Diferenciais Ordinárias', tpi: '4-0-4', credits: 4, category: 'OBR', area: 'BC&T' },
-      { code: 'BCK0103-15', name: 'Física Quântica', tpi: '3-0-3', credits: 3, category: 'OBR', area: 'BC&T' },
-      { code: 'BCS0002-15', name: 'Projeto Dirigido', tpi: '0-2-2', credits: 2, category: 'OBR', area: 'BC&T' },
-      { code: 'MCTB001-17', name: 'Álgebra Linear', tpi: '4-2-6', credits: 6, category: 'OL', area: 'BC&T' },
-      { code: 'BCN0406-15', name: 'Cálculo Numérico', tpi: '3-0-3', credits: 3, category: 'OL', area: 'BC&T' },
-      { code: 'BCN0403-15', name: 'Cálculo Vetorial e Tensorial', tpi: '4-0-4', credits: 4, category: 'LIV', area: 'BC&T' },
+      { code: 'BIS0003-15', name: 'Bases Matemáticas', credits: 4, category: 'OBR', area: 'BC&T' },
+      { code: 'BIS0005-15', name: 'Bases Computacionais da Ciência', credits: 2, category: 'OBR', area: 'BC&T' },
+      { code: 'BCS0001-15', name: 'Base Experimental das Ciências Naturais', credits: 3, category: 'OBR', area: 'BC&T' },
+      { code: 'BIK0102-15', name: 'Estrutura da Matéria', credits: 3, category: 'OBR', area: 'BC&T' },
+      { code: 'BIL0304-15', name: 'Evolução e Diversificação da Vida na Terra', credits: 3, category: 'OBR', area: 'BC&T' },
+      { code: 'BIR0004-15', name: 'Bases Epistemológicas da Ciência Moderna', credits: 3, category: 'OBR', area: 'BC&T' },
+      { code: 'BCL0306-15', name: 'Biodiversidade: Interações entre Organismos e Ambiente', credits: 3, category: 'OBR', area: 'BC&T' },
+      { code: 'BCM0504-15', name: 'Natureza da Informação', credits: 3, category: 'OBR', area: 'BC&T' },
+      { code: 'BCN0402-15', name: 'Funções de Uma Variável', credits: 4, category: 'OBR', area: 'BC&T' },
+      { code: 'BCN0404-15', name: 'Geometria Analítica', credits: 3, category: 'OBR', area: 'BC&T' },
+      { code: 'BCJ0204-15', name: 'Fenômenos Mecânicos', credits: 5, category: 'OBR', area: 'BC&T' },
+      { code: 'BCJ0205-15', name: 'Fenômenos Térmicos', credits: 4, category: 'OBR', area: 'BC&T' },
+      { code: 'BCL0307-15', name: 'Transformações Químicas', credits: 5, category: 'OBR', area: 'BC&T' },
+      { code: 'BCM0505-22', name: 'Processamento da Informação', credits: 4, category: 'OBR', area: 'BC&T' },
+      { code: 'BCN0407-15', name: 'Funções de Várias Variáveis', credits: 4, category: 'OBR', area: 'BC&T' },
+      { code: 'BCJ0203-15', name: 'Fenômenos Eletromagnéticos', credits: 5, category: 'OBR', area: 'BC&T' },
+      { code: 'BCM0506-15', name: 'Comunicação e Redes', credits: 3, category: 'OBR', area: 'BC&T' },
+      { code: 'BCL0308-15', name: 'Bioquímica: Estrutura e Funções de Biomoléculas', credits: 5, category: 'OBR', area: 'BC&T' },
+      { code: 'BIN0406-15', name: 'Introdução à Probabilidade e à Estatística', credits: 3, category: 'OBR', area: 'BC&T' },
+      { code: 'BIQ0602-15', name: 'Estrutura e Dinâmica Social', credits: 3, category: 'OBR', area: 'Humanidades / NHT' },
+      { code: 'BIR0603-15', name: 'Ciência, Tecnologia e Sociedade', credits: 3, category: 'OBR', area: 'Humanidades / NHT' },
+      { code: 'BCN0405-15', name: 'Introdução às Equações Diferenciais Ordinárias', credits: 4, category: 'OBR', area: 'BC&T' },
+      { code: 'BCK0103-15', name: 'Física Quântica', credits: 3, category: 'OBR', area: 'BC&T' },
+      { code: 'BCS0002-15', name: 'Projeto Dirigido', credits: 2, category: 'OBR', area: 'BC&T' },
+      { code: 'MCTB001-17', name: 'Álgebra Linear', credits: 6, category: 'OL', area: 'BC&T' },
+      { code: 'BCN0406-15', name: 'Cálculo Numérico', credits: 3, category: 'OL', area: 'BC&T' },
+      { code: 'BCN0403-15', name: 'Cálculo Vetorial e Tensorial', credits: 4, category: 'LIV', area: 'BC&T' },
 
       // Humanidades / NHT
-      { code: 'NHT5004-15', name: 'Educação Científica, Sociedade e Cultura', tpi: '4-0-4', credits: 4, category: 'LIV', area: 'Humanidades / NHT' },
-      { code: 'NHT5011-15', name: 'Metodologia e Escrita Científica', tpi: '2-1-3', credits: 3, category: 'LIV', area: 'Humanidades / NHT' },
-      { code: 'NHT5009-15', name: 'História da Ciência e da Tecnologia', tpi: '3-0-3', credits: 3, category: 'LIV', area: 'Humanidades / NHT' },
-      { code: 'ESZ1027-17', name: 'Informação e Sociedade', tpi: '3-0-3', credits: 3, category: 'LIV', area: 'Humanidades / NHT' },
-      { code: 'ESZE031-17', name: 'Economia da Energia', tpi: '3-0-3', credits: 3, category: 'LIV', area: 'Humanidades / NHT' },
-      { code: 'ESZ0009-17', name: 'Empreendedorismo e Inovação', tpi: '2-0-2', credits: 2, category: 'LIV', area: 'Humanidades / NHT' },
-      { code: 'ESZP026-17', name: 'Políticas Públicas', tpi: '3-0-3', credits: 3, category: 'LIV', area: 'Humanidades / NHT' },
+      { code: 'NHT5004-15', name: 'Educação Científica, Sociedade e Cultura', credits: 4, category: 'LIV', area: 'Humanidades / NHT' },
+      { code: 'NHT5011-15', name: 'Metodologia e Escrita Científica', credits: 3, category: 'LIV', area: 'Humanidades / NHT' },
+      { code: 'NHT5009-15', name: 'História da Ciência e da Tecnologia', credits: 3, category: 'LIV', area: 'Humanidades / NHT' },
+      { code: 'ESZ1027-17', name: 'Informação e Sociedade', credits: 3, category: 'LIV', area: 'Humanidades / NHT' },
+      { code: 'ESZE031-17', name: 'Economia da Energia', credits: 3, category: 'LIV', area: 'Humanidades / NHT' },
+      { code: 'ESZ0009-17', name: 'Empreendedorismo e Inovação', credits: 2, category: 'LIV', area: 'Humanidades / NHT' },
+      { code: 'ESZP026-17', name: 'Políticas Públicas', credits: 3, category: 'LIV', area: 'Humanidades / NHT' },
 
-      // Engenharia Aeroespacial & Mecânica
-      { code: 'ESTO008-17', name: 'Mecânica dos Sólidos I', tpi: '3-1-4', credits: 4, category: 'OL', area: 'Engenharia Aeroespacial' },
-      { code: 'ESTO011-17', name: 'Fundamentos de Desenho Técnico', tpi: '0-2-2', credits: 2, category: 'OL', area: 'Engenharia Mecânica' },
-      { code: 'ESTM005-17', name: 'Introdução aos Processos de Fabricação', tpi: '2-1-3', credits: 3, category: 'OL', area: 'Engenharia Mecânica' },
-      { code: 'ESTO015-17', name: 'Termodinâmica Aplicada', tpi: '3-1-4', credits: 4, category: 'LIV', area: 'Engenharia Mecânica' },
-      { code: 'ESTO016-17', name: 'Fenômenos de Transporte', tpi: '3-1-4', credits: 4, category: 'LIV', area: 'Engenharia Mecânica' },
-      { code: 'ESTS003-17', name: 'Introdução à Aeronáutica', tpi: '4-0-4', credits: 4, category: 'LIV', area: 'Engenharia Aeroespacial' },
-      { code: 'ESZS004-17', name: 'Aerodinâmica I', tpi: '3-1-4', credits: 4, category: 'LIV', area: 'Engenharia Aeroespacial' },
-      { code: 'ESZS012-17', name: 'Mecânica do Voo I', tpi: '3-1-4', credits: 4, category: 'LIV', area: 'Engenharia Aeroespacial' },
-      { code: 'ESZS029-17', name: 'Dinâmica Orbital', tpi: '3-1-4', credits: 4, category: 'LIV', area: 'Engenharia Aeroespacial' },
-      { code: 'ESZS020-17', name: 'Sistemas de Propulsão I', tpi: '3-1-4', credits: 4, category: 'LIV', area: 'Engenharia Aeroespacial' },
-      { code: 'ESZS021-17', name: 'Sistemas de Propulsão II', tpi: '3-1-4', credits: 4, category: 'LIV', area: 'Engenharia Aeroespacial' },
-
-      // Engenharia de Gestão, Elétrica, Energia, Biomédica, Ambiental, Computação & Informação
-      { code: 'ESMA002-23', name: 'Inovações para Engenharia', tpi: '0-2-2', credits: 2, category: 'OL', area: 'Engenharia de Gestão' },
-      { code: 'ESTO003-17', name: 'Circuitos Elétricos e Fotônica', tpi: '3-1-4', credits: 4, category: 'LIV', area: 'Engenharia Elétrica' },
-      { code: 'ESTA007-17', name: 'Sistemas de Controle I', tpi: '3-1-4', credits: 4, category: 'LIV', area: 'Engenharia Elétrica' },
-      { code: 'ESTA008-17', name: 'Sistemas de Controle II', tpi: '3-1-4', credits: 4, category: 'LIV', area: 'Engenharia Elétrica' },
-      { code: 'ESAU010-23', name: 'Cartografia e Geoprocessamento', tpi: '2-2-4', credits: 4, category: 'OL', area: 'Engenharia Ambiental e Urbana' },
-      { code: 'ESAU021-17', name: 'Transporte e Mobilidade Urbana', tpi: '3-1-4', credits: 4, category: 'LIV', area: 'Engenharia Ambiental e Urbana' },
-      { code: 'ESTU037-17', name: 'Sistemas de Tratamento de Água', tpi: '3-0-3', credits: 3, category: 'OL', area: 'Engenharia Ambiental e Urbana' },
-      { code: 'ESAE002-23', name: 'Desenho Universal e Tecnologia Assistiva', tpi: '2-0-2', credits: 2, category: 'OL', area: 'Engenharia Biomédica' },
-      { code: 'BCMC001-17', name: 'Algoritmos e Estruturas de Dados I', tpi: '2-2-4', credits: 4, category: 'OL', area: 'Ciência da Computação' },
-      { code: 'BCMC002-17', name: 'Algoritmos e Estruturas de Dados II', tpi: '2-2-4', credits: 4, category: 'LIV', area: 'Ciência da Computação' },
-      { code: 'BCMC003-17', name: 'Arquitetura de Computadores', tpi: '3-1-4', credits: 4, category: 'OL', area: 'Engenharia da Informação' },
-
-      // Física, Matemática, Biotecnologia, Neurociência & Extensão
-      { code: 'MCFB001-17', name: 'Mecânica Clássica I', tpi: '4-0-4', credits: 4, category: 'OL', area: 'Física' },
-      { code: 'MCMB001-17', name: 'Análise Matemática I', tpi: '4-0-4', credits: 4, category: 'OL', area: 'Matemática' },
-      { code: 'BCBI001-17', name: 'Biologia Celular e Molecular', tpi: '3-1-4', credits: 4, category: 'OL', area: 'Biotecnologia' },
-      { code: 'BCNI001-17', name: 'Fundamentos de Neurociência', tpi: '3-1-4', credits: 4, category: 'OL', area: 'Neurociência' },
-      { code: 'BCS0004-25', name: 'Práticas Extensionistas em Letramento Digital', tpi: '0-2-4', credits: 4, category: 'EXT', area: 'BC&T' },
-      { code: 'BCS0003-25', name: 'Práticas Extensionistas em Gênero, Diversidade e Raça', tpi: '0-1-2', credits: 2, category: 'EXT', area: 'Humanidades / NHT' }
+      // Engenharias & Específicas
+      { code: 'ESTO008-17', name: 'Mecânica dos Sólidos I', credits: 4, category: 'OL', area: 'Engenharia Aeroespacial' },
+      { code: 'ESTS003-17', name: 'Introdução à Aeronáutica', credits: 4, category: 'LIV', area: 'Engenharia Aeroespacial' },
+      { code: 'ESZS004-17', name: 'Aerodinâmica I', credits: 4, category: 'LIV', area: 'Engenharia Aeroespacial' },
+      { code: 'ESZS029-17', name: 'Dinâmica Orbital', credits: 4, category: 'LIV', area: 'Engenharia Aeroespacial' },
+      { code: 'ESZS020-17', name: 'Sistemas de Propulsão I', credits: 4, category: 'LIV', area: 'Engenharia Aeroespacial' },
+      { code: 'ESTO011-17', name: 'Fundamentos de Desenho Técnico', credits: 2, category: 'OL', area: 'Engenharia Mecânica' },
+      { code: 'ESTM005-17', name: 'Introdução aos Processos de Fabricação', credits: 3, category: 'OL', area: 'Engenharia Mecânica' },
+      { code: 'ESTO015-17', name: 'Termodinâmica Aplicada', credits: 4, category: 'LIV', area: 'Engenharia Mecânica' },
+      { code: 'ESTO016-17', name: 'Fenômenos de Transporte', credits: 4, category: 'LIV', area: 'Engenharia Mecânica' },
+      { code: 'ESMA002-23', name: 'Inovações para Engenharia', credits: 2, category: 'OL', area: 'Engenharia de Gestão' },
+      { code: 'ESTO003-17', name: 'Circuitos Elétricos e Fotônica', credits: 4, category: 'LIV', area: 'Engenharia Elétrica' },
+      { code: 'ESTA007-17', name: 'Sistemas de Controle I', credits: 4, category: 'LIV', area: 'Engenharia Elétrica' },
+      { code: 'ESTA008-17', name: 'Sistemas de Controle II', credits: 4, category: 'LIV', area: 'Engenharia Elétrica' },
+      { code: 'ESAU010-23', name: 'Cartografia e Geoprocessamento', credits: 4, category: 'OL', area: 'Engenharia Ambiental e Urbana' },
+      { code: 'ESAU021-17', name: 'Transporte e Mobilidade Urbana', credits: 4, category: 'LIV', area: 'Engenharia Ambiental e Urbana' },
+      { code: 'ESTU037-17', name: 'Sistemas de Tratamento de Água', credits: 3, category: 'OL', area: 'Engenharia Ambiental e Urbana' },
+      { code: 'ESAE002-23', name: 'Desenho Universal e Tecnologia Assistiva', credits: 2, category: 'OL', area: 'Engenharia Biomédica' },
+      { code: 'BCMC001-17', name: 'Algoritmos e Estruturas de Dados I', credits: 4, category: 'OL', area: 'Ciência da Computação' },
+      { code: 'BCMC002-17', name: 'Algoritmos e Estruturas de Dados II', credits: 4, category: 'LIV', area: 'Ciência da Computação' },
+      { code: 'BCMC003-17', name: 'Arquitetura de Computadores', credits: 4, category: 'OL', area: 'Engenharia da Informação' },
+      { code: 'MCFB001-17', name: 'Mecânica Clássica I', credits: 4, category: 'OL', area: 'Física' },
+      { code: 'MCMB001-17', name: 'Análise Matemática I', credits: 4, category: 'OL', area: 'Matemática' },
+      { code: 'BCBI001-17', name: 'Biologia Celular e Molecular', credits: 4, category: 'OL', area: 'Biotecnologia' },
+      { code: 'BCNI001-17', name: 'Fundamentos de Neurociência', credits: 4, category: 'OL', area: 'Neurociência' }
     ];
 
-    /* ========================================================================
-       STATE & MULTI-PROFILE STORAGE
-       ======================================================================== */
+    /* ==========================================================================
+       ESTADO & LOCALSTORAGE SEGURO
+       ========================================================================== */
     function getDefaultState() {
       return {
         profile: {
           name: '',
-          campus: 'Santo André — Noturno',
+          campus: 'Santo André Noturno',
           postBCT: 'Engenharia Aeroespacial'
         },
         base: {
@@ -883,117 +1252,123 @@
           ch: 0,
           chRequired: 2112,
           ca: 0,
+          obrBase: 0,
+          olBase: 0,
+          livBase: 0,
           extBase: 0,
           atcBase: 0
         },
-        categoryManual: {
+        manualHours: {
           EXT: 0,
           ATC: 0
         },
-        sigaaRawText: '',
         courses: []
       };
     }
 
-    function getProfileStorageKey(name) {
-      const clean = String(name || 'visitante')
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9_-]+/g, '_')
-        .replace(/^_+|_+$/g, '');
-      return `${STORAGE_KEY}_${clean || 'visitante'}`;
-    }
-
-    function sanitizeState(raw) {
-      const def = getDefaultState();
-      const s = raw && typeof raw === 'object' ? raw : {};
-      const postBCT = Object.prototype.hasOwnProperty.call(POST_BCT_MAP, s.profile?.postBCT)
-        ? s.profile.postBCT
-        : def.profile.postBCT;
-
-      return {
-        profile: {
-          name: String(s.profile?.name ?? def.profile.name),
-          campus: String(s.profile?.campus ?? def.profile.campus),
-          postBCT
-        },
-        base: {
-          credits: Math.max(0, Number(s.base?.credits ?? def.base.credits) || 0),
-          points: Math.max(0, Number(s.base?.points ?? def.base.points) || 0),
-          ch: Math.max(0, Number(s.base?.ch ?? def.base.ch) || 0),
-          chRequired: Math.max(1, Number(s.base?.chRequired ?? def.base.chRequired) || 2112),
-          ca: Math.max(0, Number(s.base?.ca ?? def.base.ca) || 0),
-          extBase: Math.max(0, Number(s.base?.extBase ?? def.base.extBase) || 0),
-          atcBase: Math.max(0, Number(s.base?.atcBase ?? def.base.atcBase) || 0)
-        },
-        categoryManual: {
-          EXT: Math.max(0, Number(s.categoryManual?.EXT ?? def.categoryManual.EXT) || 0),
-          ATC: Math.max(0, Number(s.categoryManual?.ATC ?? def.categoryManual.ATC) || 0)
-        },
-        sigaaRawText: String(s.sigaaRawText ?? def.sigaaRawText),
-        courses: Array.isArray(s.courses)
-          ? s.courses.map((c, idx) => ({
-              id: String(c.id || `c_${idx}_${Date.now().toString(36)}`),
-              code: String(c.code || 'DISC-00').trim().toUpperCase(),
-              name: String(c.name || 'Disciplina').trim(),
-              category: ['OBR', 'OL', 'LIV', 'EXT'].includes(c.category) ? c.category : 'LIV',
-              credits: Math.max(0, Number(c.credits) || 0),
-              concept: c.concept === '-' ? '-' : (Object.prototype.hasOwnProperty.call(CONCEPT_MAP, c.concept) ? c.concept : ''),
-              status: ['Planejada', 'Cursando', 'Aprovada', 'Reprovada'].includes(c.status) ? c.status : 'Planejada'
-            }))
-          : def.courses
-      };
-    }
-
-    function loadInitialState() {
+    function loadState() {
       try {
-        const lastKey = localStorage.getItem(`${STORAGE_KEY}_last_key`) || `${STORAGE_KEY}_visitante`;
-        const raw = localStorage.getItem(lastKey);
+        var raw = window.localStorage.getItem(STORAGE_KEY);
         if (!raw) return getDefaultState();
-        return sanitizeState(JSON.parse(raw));
+        var parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return getDefaultState();
+        var def = getDefaultState();
+        return {
+          profile: {
+            name: String((parsed.profile && parsed.profile.name) || ''),
+            campus: String((parsed.profile && parsed.profile.campus) || def.profile.campus),
+            postBCT: (parsed.profile && POST_BCT_MAP[parsed.profile.postBCT]) ? parsed.profile.postBCT : def.profile.postBCT
+          },
+          base: {
+            credits: Math.max(0, Number(parsed.base && parsed.base.credits) || 0),
+            points: Math.max(0, Number(parsed.base && parsed.base.points) || 0),
+            ch: Math.max(0, Number(parsed.base && parsed.base.ch) || 0),
+            chRequired: Math.max(1, Number(parsed.base && parsed.base.chRequired) || 2112),
+            ca: Math.max(0, Number(parsed.base && parsed.base.ca) || 0),
+            obrBase: Math.max(0, Number(parsed.base && parsed.base.obrBase) || 0),
+            olBase: Math.max(0, Number(parsed.base && parsed.base.olBase) || 0),
+            livBase: Math.max(0, Number(parsed.base && parsed.base.livBase) || 0),
+            extBase: Math.max(0, Number(parsed.base && parsed.base.extBase) || 0),
+            atcBase: Math.max(0, Number(parsed.base && parsed.base.atcBase) || 0)
+          },
+          manualHours: {
+            EXT: Math.max(0, Number(parsed.manualHours && parsed.manualHours.EXT) || 0),
+            ATC: Math.max(0, Number(parsed.manualHours && parsed.manualHours.ATC) || 0)
+          },
+          courses: Array.isArray(parsed.courses) ? parsed.courses : []
+        };
       } catch (err) {
-        console.error('Erro ao carregar estado inicial:', err);
         return getDefaultState();
       }
     }
 
-    let state = loadInitialState();
-
     function saveState() {
       try {
-        const key = getProfileStorageKey(state.profile.name);
-        localStorage.setItem(key, JSON.stringify(state));
-        localStorage.setItem(`${STORAGE_KEY}_last_key`, key);
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (err) {
-        console.error('Erro ao salvar estado:', err);
-        showToast('Não foi possível salvar no localStorage.');
+        // Ignora erro caso localStorage esteja bloqueado
       }
     }
 
-    /* ========================================================================
-       NAVIGATION & PROFILE
-       ======================================================================== */
+    var state = loadState();
+
+    /* ==========================================================================
+       UTILITÁRIOS
+       ========================================================================== */
+    function escapeHTML(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDecimal(num, digits) {
+      var n = Number(num);
+      if (!isFinite(n)) n = 0;
+      return n.toFixed(digits).replace('.', ',');
+    }
+
+    function showToast(msg) {
+      var container = document.getElementById('toast-container');
+      if (!container) return;
+      var el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(function () {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, 2800);
+    }
+
+    /* ==========================================================================
+       NAVEGAÇÃO ENTRE ABAS
+       ========================================================================== */
     function switchTab(tabName) {
-      const validTabs = ['inicio', 'simulador', 'horas', 'catalogo'];
-      const target = validTabs.includes(tabName) ? tabName : 'inicio';
-
-      validTabs.forEach(t => {
-        const btn = document.getElementById(`tab-btn-${t}`);
-        const panel = document.getElementById(`tab-${t}`);
-        const active = t === target;
-        btn.classList.toggle('active', active);
-        btn.setAttribute('aria-selected', String(active));
-        panel.classList.toggle('active', active);
-      });
-
-      if (target === 'simulador') {
-        renderCoursesTable();
-      } else if (target === 'horas' || target === 'catalogo') {
-        renderCatalog();
-        recalculateAll();
+      var tabs = ['inicio', 'simulador', 'horas', 'catalogo'];
+      var i;
+      for (i = 0; i < tabs.length; i++) {
+        var t = tabs[i];
+        var btn = document.getElementById('tab-btn-' + t);
+        var panel = document.getElementById('tab-' + t);
+        var isActive = t === tabName;
+        if (btn) {
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        }
+        if (panel) {
+          panel.classList.toggle('active', isActive);
+        }
       }
+      if (tabName === 'simulador') renderCoursesTable();
+      if (tabName === 'horas') recalculateAll();
+      if (tabName === 'catalogo') renderCatalog();
     }
 
+    /* ==========================================================================
+       ABA 1: PERFIL, MAPA PÓS-BC&T & PARSER DO HISTÓRICO SIGAA
+       ========================================================================== */
     function handleProfileChange() {
       state.profile.name = document.getElementById('profile-name').value;
       state.profile.campus = document.getElementById('profile-campus').value;
@@ -1008,218 +1383,7 @@
       syncBanner();
     }
 
-    function syncBanner() {
-      const displayName = state.profile.name.trim() || 'Estudante UFABC';
-      document.getElementById('banner-student-name').textContent = displayName;
-      document.getElementById('banner-campus').textContent = state.profile.campus;
-      document.getElementById('banner-post-bct').textContent = state.profile.postBCT;
-    }
-
-    function renderPostBCTMap() {
-      const info = POST_BCT_MAP[state.profile.postBCT] || POST_BCT_MAP['Apenas BC&T'];
-      const tagsHtml = info.recommendedCodes
-        .map(code => {
-          const found = UFABC_CATALOG.find(item => item.code === code);
-          const label = found ? `${found.code} • ${found.name}` : code;
-          return `<button type="button" class="rec-tag" onclick="addCatalogCourseByCode('${escapeHTML(code)}')">+ ${escapeHTML(label)}</button>`;
-        })
-        .join('');
-
-      document.getElementById('post-bct-map-card').innerHTML = `
-        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
-          <strong style="font-size:0.96rem; color:var(--accent-pink);">Mapeamento UFABC — ${escapeHTML(state.profile.postBCT)}</strong>
-          <span class="badge badge-OL">Turno escolhido: ${escapeHTML(state.profile.campus)}</span>
-        </div>
-        <div class="course-map-grid">
-          <div class="course-map-box">
-            <strong>Campus Predominante</strong>
-            ${escapeHTML(info.campus)}
-          </div>
-          <div class="course-map-box">
-            <strong>Foco Acadêmico</strong>
-            ${escapeHTML(info.focus)}
-          </div>
-          <div class="course-map-box">
-            <strong>Requisitos Típicos</strong>
-            ${escapeHTML(info.requirements)}
-          </div>
-        </div>
-        <div style="margin-top:10px; font-size:0.75rem; color:var(--text-muted);">
-          Disciplinas recomendadas para adiantar no BC&amp;T (clique para adicionar à grade):
-        </div>
-        <div class="rec-tags">${tagsHtml}</div>
-      `;
-    }
-
-    function addCatalogCourseByCode(code) {
-      const found = UFABC_CATALOG.find(item => item.code === code);
-      if (!found) return;
-      addCatalogCourse(found.code, found.name, found.credits, found.category);
-    }
-
-    /* ========================================================================
-       SIGAA TEXT / FILE PARSER
-       ======================================================================== */
-    function fillSigaaSample() {
-      const sample = [
-        'Nome: Mariana Costa',
-        'Coeficiente de Rendimento (CR): 2.1500',
-        'Coeficiente de Aproveitamento (CA): 2.2000',
-        'BCN0402-15 - FUNÇÕES DE UMA VARIÁVEL ... 4 ... 48 ... B ... APR',
-        'BCN0404-15 - GEOMETRIA ANALÍTICA ... 3 ... 36 ... C ... APR',
-        'BCJ0204-15 - FENÔMENOS MECÂNICOS ... 5 ... 60 ... B ... APR',
-        'BCJ0203-15 - FENÔMENOS ELETROMAGNÉTICOS ... 5 ... 60 ... ... MATR',
-        'BCN0405-15 - INTRODUÇÃO ÀS EQUAÇÕES DIFERENCIAIS ORDINÁRIAS ... 4 ... 48 ... ... MATR'
-      ].join('\n');
-      document.getElementById('sigaa-raw-input').value = sample;
-      showToast('Exemplo de histórico/matrícula carregado.');
-    }
-
-    function clearSigaaText() {
-      state.sigaaRawText = '';
-      document.getElementById('sigaa-raw-input').value = '';
-      saveState();
-    }
-
-    function handleSigaaFile(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        document.getElementById('sigaa-raw-input').value = String(reader.result || '');
-        parseSigaaTextAndApply();
-        event.target.value = '';
-      };
-      reader.readAsText(file);
-    }
-
-    function parseSigaaTextAndApply() {
-      const rawText = document.getElementById('sigaa-raw-input').value.trim();
-      state.sigaaRawText = rawText;
-
-      if (!rawText) {
-        showToast('Cole o texto do histórico ou matrícula antes de extrair.');
-        return;
-      }
-
-      // 1. Name extraction
-      const nameMatch = rawText.match(/(?:Nome|Discente)\s*:\s*([A-ZÀ-Ü][A-Za-zÀ-Ü\s'.-]{2,70})/i);
-      if (nameMatch && !state.profile.name.trim()) {
-        state.profile.name = nameMatch[1].trim();
-        document.getElementById('profile-name').value = state.profile.name;
-      }
-
-      // 2. Coefficients extraction (CR / CA)
-      const crMatch = rawText.match(/(?:CR|Coeficiente de Rendimento)[^0-9]*([0-4][.,]\d{2,4})/i);
-      const caMatch = rawText.match(/(?:CA|Coeficiente de Aproveitamento)[^0-9]*([0-4][.,]\d{2,4})/i);
-      if (caMatch) {
-        state.base.ca = Math.min(4, Math.max(0, Number(caMatch[1].replace(',', '.')) || 0));
-      }
-
-      // 3. Course lines extraction
-      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const codeRegex = /\b([A-Z]{3,4}\d{3,4}-\d{2})\b/;
-      const parsedCourses = [];
-      let approvedCredits = 0;
-      let approvedPoints = 0;
-      let approvedCH = 0;
-
-      for (const line of lines) {
-        const match = line.match(codeRegex);
-        if (!match) continue;
-
-        const code = match[1].toUpperCase();
-        const catalogHit = UFABC_CATALOG.find(item => item.code === code);
-
-        // Situation detection
-        let status = 'Planejada';
-        if (/\b(MATR|MATRICULAD[OA]|CURSANDO)\b/i.test(line)) {
-          status = 'Cursando';
-        } else if (/\b(APR|APRN|DISP|CUMP|APROVAD[OA])\b/i.test(line)) {
-          status = 'Aprovada';
-        } else if (/\b(REPF|REPMF|REPN|REPNF|REP|REPROVAD[OA])\b/i.test(line)) {
-          status = 'Reprovada';
-        }
-
-        // Concept detection
-        let concept = '';
-        const conceptMatch = line.match(/\s([ABCDFOE])(?:\s+(?:APR|APRN|REP|REPF|REPMF|REPN|REPNF|DISP|MATR)\b|\s*$)/i);
-        if (conceptMatch) {
-          concept = conceptMatch[1].toUpperCase();
-        } else if (status === 'Reprovada') {
-          concept = 'F';
-        }
-
-        // Credits detection
-        let credits = catalogHit ? catalogHit.credits : 4;
-        const afterCode = line.slice(match.index + code.length);
-        const credMatch = afterCode.match(/\s(\d{1,2})\s+\d{2,3}\b/);
-        if (credMatch) {
-          credits = Number(credMatch[1]) || credits;
-        }
-
-        // Name extraction
-        let name = catalogHit ? catalogHit.name : code;
-        const dashSplit = afterCode.split(/\s+-\s+/);
-        if (dashSplit.length > 1) {
-          const candidateName = dashSplit
-            .slice(1)
-            .join(' - ')
-            .replace(/\s+\d{1,2}\s+\d{2,3}\b.*$/, '')
-            .replace(/\s+(?:APR|APRN|REP|REPF|REPMF|MATR)\b.*$/i, '')
-            .trim();
-          if (candidateName.length >= 3) {
-            name = candidateName;
-          }
-        }
-
-        const category = catalogHit ? catalogHit.category : 'LIV';
-
-        if (status === 'Aprovada' || APPROVED_SET.has(concept)) {
-          const effectiveConcept = APPROVED_SET.has(concept) ? concept : 'C';
-          if (!concept) concept = effectiveConcept;
-          status = 'Aprovada';
-          approvedCredits += credits;
-          approvedPoints += credits * CONCEPT_MAP[effectiveConcept];
-          approvedCH += credits * 12;
-        }
-
-        parsedCourses.push({
-          id: `sig_${code}_${parsedCourses.length}_${Date.now().toString(36).slice(-3)}`,
-          code,
-          name,
-          category,
-          credits,
-          concept,
-          status
-        });
-      }
-
-      if (parsedCourses.length > 0) {
-        state.courses = parsedCourses;
-        state.base.credits = approvedCredits;
-        state.base.points = Number(approvedPoints.toFixed(2));
-        state.base.ch = approvedCH;
-      }
-
-      saveState();
-      syncBaseInputs();
-      syncBanner();
-      renderCoursesTable();
-
-      const crText = crMatch ? crMatch[1] : formatDecimal(state.base.credits > 0 ? state.base.points / state.base.credits : 0, 4);
-      document.getElementById('sigaa-parse-feedback').innerHTML = `
-        <strong>Extração concluída:</strong> ${parsedCourses.length} disciplina(s) lida(s),
-        <strong>${approvedCredits}</strong> crédito(s) aprovados (<strong>${approvedCH} h</strong>),
-        CR base estimado: <strong>${crText}</strong>.
-      `;
-      showToast('Dados do histórico/matrícula extraídos!');
-    }
-
-    /* ========================================================================
-       BASE INPUTS & CALCULATIONS
-       ======================================================================== */
-    function syncBaseInputs() {
+    function syncInputsFromState() {
       document.getElementById('profile-name').value = state.profile.name;
       document.getElementById('profile-campus').value = state.profile.campus;
       document.getElementById('profile-post-bct').value = state.profile.postBCT;
@@ -1231,6 +1395,150 @@
       document.getElementById('input-base-ca').value = state.base.ca;
       document.getElementById('input-base-ext').value = state.base.extBase;
       document.getElementById('input-base-atc').value = state.base.atcBase;
+    }
+
+    function syncBanner() {
+      document.getElementById('banner-student-name').textContent = state.profile.name.trim() || 'Estudante UFABC';
+      document.getElementById('banner-campus').textContent = state.profile.campus;
+      document.getElementById('banner-post-bct').textContent = state.profile.postBCT;
+    }
+
+    function renderPostBCTMap() {
+      var info = POST_BCT_MAP[state.profile.postBCT] || POST_BCT_MAP['Apenas BC&T'];
+      var tags = info.recommendedCodes.map(function (code) {
+        var found = null;
+        for (var i = 0; i < UFABC_CATALOG.length; i++) {
+          if (UFABC_CATALOG[i].code === code) { found = UFABC_CATALOG[i]; break; }
+        }
+        var label = found ? (found.code + ' • ' + found.name) : code;
+        return '<button type="button" class="rec-tag" onclick="addCatalogByCode(\'' + escapeHTML(code) + '\')">+ ' + escapeHTML(label) + '</button>';
+      }).join('');
+
+      document.getElementById('post-bct-map-card').innerHTML =
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">' +
+          '<strong style="font-size:0.96rem;color:var(--accent-pink);">Mapa UFABC — ' + escapeHTML(state.profile.postBCT) + '</strong>' +
+          '<span class="badge badge-OL">' + escapeHTML(state.profile.campus) + '</span>' +
+        '</div>' +
+        '<div class="course-map-grid">' +
+          '<div class="course-map-box"><strong>Campus Predominante</strong>' + escapeHTML(info.campus) + '</div>' +
+          '<div class="course-map-box"><strong>Foco da Trilha</strong>' + escapeHTML(info.focus) + '</div>' +
+          '<div class="course-map-box"><strong>Requisitos Típicos</strong>' + escapeHTML(info.requirements) + '</div>' +
+        '</div>' +
+        '<div style="margin-top:10px;font-size:0.76rem;color:var(--text-muted);">Disciplinas recomendadas para adiantar no BC&amp;T (clique para adicionar à grade):</div>' +
+        '<div class="rec-tags">' + tags + '</div>';
+    }
+
+    function loadQuickExample() {
+      var example = [
+        'Nome: Mariana Costa',
+        'Coeficiente de Rendimento (CR): 2,1200',
+        'Coeficiente de Aproveitamento (CA): 2,2500',
+        'Coeficiente de Progressão (CP): 0,4545',
+        'Coeficiente de Aproveitamento de Integralização (CAIK): 2,1800',
+        'Obrigatórias: 840 h',
+        'Optativos: 120 h',
+        'Livres: 0 h',
+        'Extensionistas: 240 h',
+        'Complementares: 24 h',
+        'Créditos Base: 80'
+      ].join('\n');
+      document.getElementById('sigaa-raw-input').value = example;
+      showToast('Exemplo carregado! Clique em "Analisar Histórico".');
+    }
+
+    function clearSigaaText() {
+      document.getElementById('sigaa-raw-input').value = '';
+    }
+
+    function parseNum(str) {
+      if (!str) return 0;
+      var cleaned = String(str).replace(/\./g, '').replace(',', '.');
+      if (/\d+\.\d{2,4}$/.test(String(str).trim())) {
+        cleaned = String(str).trim();
+      }
+      var n = parseFloat(cleaned);
+      return isFinite(n) ? n : 0;
+    }
+
+    function analyzeSigaaHistory() {
+      var text = document.getElementById('sigaa-raw-input').value.trim();
+      if (!text) {
+        showToast('Cole o texto do histórico antes de analisar.');
+        return;
+      }
+
+      var nameMatch = text.match(/(?:Nome|Discente)\s*:\s*([A-ZÀ-Ü][A-Za-zÀ-Ü\s'.-]{2,70})/i);
+      if (nameMatch) {
+        state.profile.name = nameMatch[1].trim();
+      }
+
+      var crMatch = text.match(/(?:Coeficiente de Rendimento|\bCR\b)[^0-9]{0,20}([0-4][.,]\d{1,4})/i);
+      var caMatch = text.match(/(?:Coeficiente de Aproveitamento\b(?! de)|\bCA\b)[^0-9]{0,20}([0-4][.,]\d{1,4})/i);
+      var cpMatch = text.match(/(?:Coeficiente de Progress[aã]o|\bCP\b)[^0-9]{0,20}([0-1][.,]\d{1,4})/i);
+      var caikMatch = text.match(/(?:CAIK|Integraliza[cç][aã]o\))[^0-9]{0,20}([0-4][.,]\d{1,4})/i);
+
+      var obrMatch = text.match(/Obrigat[oó]rias?[^0-9]{0,18}(\d{1,4})\s*h/i);
+      var olMatch  = text.match(/(?:Optativ[oa]s?|Op[cç][oõ]es?\s+Limitadas?|\bOL\b)[^0-9]{0,18}(\d{1,4})\s*h/i);
+      var livMatch = text.match(/(?:Livres?|\bLIV\b)[^0-9]{0,18}(\d{1,4})\s*h/i);
+      var extMatch = text.match(/(?:Extensionistas?|\bEXT\b)[^0-9]{0,18}(\d{1,4})\s*h/i);
+      var atcMatch = text.match(/(?:Complementares?|\bATC\b)[^0-9]{0,18}(\d{1,4})\s*h/i);
+      var credMatch = text.match(/Cr[eé]ditos?(?:\s+Base)?[^0-9]{0,15}(\d{1,3})/i);
+
+      var obrH = obrMatch ? parseInt(obrMatch[1], 10) : state.base.obrBase;
+      var olH  = olMatch  ? parseInt(olMatch[1], 10)  : state.base.olBase;
+      var livH = livMatch ? parseInt(livMatch[1], 10) : state.base.livBase;
+      var extH = extMatch ? parseInt(extMatch[1], 10) : state.base.extBase;
+      var atcH = atcMatch ? parseInt(atcMatch[1], 10) : state.base.atcBase;
+
+      state.base.obrBase = obrH;
+      state.base.olBase = olH;
+      state.base.livBase = livH;
+      state.base.extBase = extH;
+      state.base.atcBase = atcH;
+
+      var discCH = obrH + olH + livH;
+      if (discCH > 0) {
+        state.base.ch = discCH;
+      } else if (cpMatch) {
+        state.base.ch = Math.round(parseNum(cpMatch[1]) * state.base.chRequired);
+      }
+
+      if (credMatch) {
+        state.base.credits = parseInt(credMatch[1], 10);
+      } else if (state.base.ch > 0) {
+        state.base.credits = Math.round(state.base.ch / 12);
+      }
+
+      var crVal = crMatch ? parseNum(crMatch[1]) : 0;
+      if (crVal > 0 && state.base.credits > 0) {
+        state.base.points = Number((crVal * state.base.credits).toFixed(2));
+      }
+
+      if (caMatch) {
+        state.base.ca = parseNum(caMatch[1]);
+      } else if (crVal > 0) {
+        state.base.ca = crVal;
+      }
+
+      saveState();
+      syncInputsFromState();
+      syncBanner();
+      recalculateAll();
+
+      var summary = [];
+      if (crMatch) summary.push('CR: <strong>' + escapeHTML(crMatch[1]) + '</strong>');
+      if (caMatch) summary.push('CA: <strong>' + escapeHTML(caMatch[1]) + '</strong>');
+      if (cpMatch) summary.push('CP: <strong>' + escapeHTML(cpMatch[1]) + '</strong>');
+      if (caikMatch) summary.push('CAIK: <strong>' + escapeHTML(caikMatch[1]) + '</strong>');
+      summary.push('OBR: <strong>' + obrH + 'h</strong>');
+      summary.push('OL: <strong>' + olH + 'h</strong>');
+      summary.push('LIV: <strong>' + livH + 'h</strong>');
+      summary.push('EXT: <strong>' + extH + 'h</strong>');
+      summary.push('ATC: <strong>' + atcH + 'h</strong>');
+
+      document.getElementById('sigaa-parse-feedback').innerHTML =
+        '<strong>Análise concluída:</strong> ' + summary.join(' • ');
+      showToast('Histórico analisado e aplicado aos campos!');
     }
 
     function handleBaseChange() {
@@ -1250,459 +1558,316 @@
       handleBaseChange();
       saveState();
       switchTab('simulador');
-      showToast('Simulação atualizada com os seus dados!');
+      showToast('Dados salvos! Abrindo o Simulador CR & Grade.');
     }
 
-    function isCourseApproved(course) {
-      const hasValidConcept = Object.prototype.hasOwnProperty.call(CONCEPT_MAP, course.concept);
-      return course.status === 'Aprovada' || (hasValidConcept && APPROVED_SET.has(course.concept));
-    }
-
+    /* ==========================================================================
+       CÁLCULOS EM TEMPO REAL
+       ========================================================================== */
     function computeCalculations() {
-      let simCreditsTotal = 0;
-      let simCHTotal = 0;
-      let simCreditsWithConcept = 0;
-      let simPointsTotal = 0;
-      let simApprovedDisciplinesCH = 0;
-      let approvedCount = 0;
+      var simCreditsTotal = 0;
+      var simCHTotal = 0;
+      var simCreditsWithConcept = 0;
+      var simPointsTotal = 0;
+      var simApprovedDiscCH = 0;
+      var approvedCount = 0;
+      var approvedByCat = { OBR: 0, OL: 0, LIV: 0, EXT: 0, ATC: 0 };
 
-      const approvedByCat = { OBR: 0, OL: 0, LIV: 0, EXT: 0, ATC: 0 };
-
-      const perCourse = state.courses.map(course => {
-        const credits = Math.max(0, Number(course.credits) || 0);
-        const ch = credits * 12;
-        const concept = course.concept || '';
-        const hasConcept = Object.prototype.hasOwnProperty.call(CONCEPT_MAP, concept);
-        const conceptPts = hasConcept ? CONCEPT_MAP[concept] : null;
-        const weightedPts = hasConcept ? credits * conceptPts : null;
-        const approved = isCourseApproved(course);
+      var perCourse = state.courses.map(function (c) {
+        var credits = Math.max(0, Number(c.credits) || 0);
+        var ch = credits * 12;
+        var hasConcept = Object.prototype.hasOwnProperty.call(CONCEPT_MAP, c.concept);
+        var cVal = hasConcept ? CONCEPT_MAP[c.concept] : null;
+        var wPts = hasConcept ? credits * cVal : null;
+        var isApproved = c.status === 'Aprovada' || (hasConcept && APPROVED_CONCEPTS[c.concept]);
 
         simCreditsTotal += credits;
         simCHTotal += ch;
-
         if (hasConcept) {
           simCreditsWithConcept += credits;
-          simPointsTotal += weightedPts;
+          simPointsTotal += wPts;
         }
-
-        if (approved) {
+        if (isApproved) {
           approvedCount += 1;
-          const cat = course.category || 'LIV';
-          if (Object.prototype.hasOwnProperty.call(approvedByCat, cat)) {
-            approvedByCat[cat] += ch;
-          }
-          if (cat === 'OBR' || cat === 'OL' || cat === 'LIV') {
-            simApprovedDisciplinesCH += ch;
-          }
+          var cat = c.category || 'LIV';
+          if (approvedByCat[cat] !== undefined) approvedByCat[cat] += ch;
+          if (cat === 'OBR' || cat === 'OL' || cat === 'LIV') simApprovedDiscCH += ch;
         }
-
-        return {
-          id: course.id,
-          credits,
-          ch,
-          hasConcept,
-          conceptPts,
-          weightedPts,
-          approved
-        };
+        return { id: c.id, ch: ch, hasConcept: hasConcept, cVal: cVal, wPts: wPts };
       });
 
-      const totalCreditsCR = state.base.credits + simCreditsWithConcept;
-      const totalPointsCR = state.base.points + simPointsTotal;
-      const crProjected = totalCreditsCR > 0 ? totalPointsCR / totalCreditsCR : 0;
+      var totalCreditsCR = state.base.credits + simCreditsWithConcept;
+      var totalPointsCR = state.base.points + simPointsTotal;
+      var crProj = totalCreditsCR > 0 ? totalPointsCR / totalCreditsCR : 0;
 
-      const chIntegralizedDisc = state.base.ch + simApprovedDisciplinesCH;
-      const chRemainingDisc = Math.max(0, state.base.chRequired - chIntegralizedDisc);
-      const cpProjected = Math.min(1, chIntegralizedDisc / state.base.chRequired);
+      var chIntDisc = state.base.ch + simApprovedDiscCH;
+      var chRemDisc = Math.max(0, state.base.chRequired - chIntDisc);
+      var cpProj = Math.min(1, chIntDisc / Math.max(1, state.base.chRequired));
 
-      const caProjected =
-        totalCreditsCR > 0
-          ? (state.base.ca * state.base.credits + simPointsTotal) / totalCreditsCR
-          : state.base.ca;
+      var caProj = totalCreditsCR > 0
+        ? (state.base.ca * state.base.credits + simPointsTotal) / totalCreditsCR
+        : state.base.ca;
 
-      const caikProjected = (crProjected * 0.45 + caProjected * 0.35 + cpProjected * 2.0 * 0.2) * 1.18;
+      var caikProj = (crProj * 0.45 + caProj * 0.35 + cpProj * 2.0 * 0.20) * 1.18;
 
-      const baseCR = state.base.credits > 0 ? state.base.points / state.base.credits : 0;
-      const baseCP = Math.min(1, state.base.ch / state.base.chRequired);
+      var baseCR = state.base.credits > 0 ? state.base.points / state.base.credits : 0;
+      var baseCP = Math.min(1, state.base.ch / Math.max(1, state.base.chRequired));
 
-      const complementaryCHNeeded = Math.max(0, state.base.chRequired - (state.base.ch + simCHTotal));
-      const complementaryCreditsNeeded = Math.ceil(complementaryCHNeeded / 12);
+      var complCH = Math.max(0, state.base.chRequired - (state.base.ch + simCHTotal));
+      var complCred = Math.ceil(complCH / 12);
 
-      const baseMap = {
-        OBR: state.base.ch,
-        OL: 0,
-        LIV: 0,
+      var baseByCat = {
+        OBR: state.base.obrBase > 0 ? state.base.obrBase : state.base.ch,
+        OL: state.base.olBase,
+        LIV: state.base.livBase,
         EXT: state.base.extBase,
         ATC: state.base.atcBase
       };
 
-      const categoryRows = CATEGORY_META.map(meta => {
-        const baseH = Number(baseMap[meta.key] || 0);
-        const addedH = meta.isManual
-          ? (Number(state.categoryManual[meta.key] || 0) || 0)
-          : (approvedByCat[meta.key] || 0);
-        const integralizedH = baseH + addedH;
-        const missingH = Math.max(0, meta.required - integralizedH);
-        return {
-          ...meta,
-          baseH,
-          addedH,
-          integralizedH,
-          missingH
-        };
+      var catRows = CATEGORY_META.map(function (m) {
+        var baseH = Number(baseByCat[m.key] || 0);
+        var addedH = m.isManual ? (Number(state.manualHours[m.key]) || 0) : (approvedByCat[m.key] || 0);
+        var intH = baseH + addedH;
+        var missingH = Math.max(0, m.required - intH);
+        return { key: m.key, label: m.label, required: m.required, isManual: m.isManual, baseH: baseH, addedH: addedH, intH: intH, missingH: missingH };
       });
 
-      const totalRequired2400 = categoryRows.reduce((acc, r) => acc + r.required, 0);
-      const totalBase2400 = categoryRows.reduce((acc, r) => acc + r.baseH, 0);
-      const totalAdded2400 = categoryRows.reduce((acc, r) => acc + r.addedH, 0);
-      const totalInt2400 = categoryRows.reduce((acc, r) => acc + r.integralizedH, 0);
-      const totalMissing2400 = categoryRows.reduce((acc, r) => acc + r.missingH, 0);
+      var totalReq2400 = 0, totalBase2400 = 0, totalAdd2400 = 0, totalInt2400 = 0, totalMiss2400 = 0;
+      catRows.forEach(function (r) {
+        totalReq2400 += r.required;
+        totalBase2400 += r.baseH;
+        totalAdd2400 += r.addedH;
+        totalInt2400 += r.intH;
+        totalMiss2400 += r.missingH;
+      });
 
       return {
-        perCourse,
-        simCreditsTotal,
-        simCHTotal,
-        simCreditsWithConcept,
-        simPointsTotal,
-        approvedCount,
-        crProjected,
-        caProjected,
-        caikProjected,
-        chIntegralizedDisc,
-        chRemainingDisc,
-        cpProjected,
-        baseCR,
-        baseCP,
-        complementaryCHNeeded,
-        complementaryCreditsNeeded,
-        categoryRows,
-        totalRequired2400,
-        totalBase2400,
-        totalAdded2400,
-        totalInt2400,
-        totalMissing2400
+        perCourse: perCourse,
+        simCreditsTotal: simCreditsTotal,
+        simCHTotal: simCHTotal,
+        simCreditsWithConcept: simCreditsWithConcept,
+        simPointsTotal: simPointsTotal,
+        approvedCount: approvedCount,
+        crProj: crProj,
+        caikProj: caikProj,
+        chIntDisc: chIntDisc,
+        chRemDisc: chRemDisc,
+        cpProj: cpProj,
+        baseCR: baseCR,
+        baseCP: baseCP,
+        complCH: complCH,
+        complCred: complCred,
+        catRows: catRows,
+        totalReq2400: totalReq2400,
+        totalBase2400: totalBase2400,
+        totalAdd2400: totalAdd2400,
+        totalInt2400: totalInt2400,
+        totalMiss2400: totalMiss2400
       };
     }
 
     function recalculateAll() {
-      const calc = computeCalculations();
+      var calc = computeCalculations();
 
       document.getElementById('base-cr-calc').textContent = formatDecimal(calc.baseCR, 4);
       document.getElementById('base-cp-calc').textContent = formatDecimal(calc.baseCP, 4);
 
-      document.getElementById('kpi-cr').textContent = formatDecimal(calc.crProjected, 4);
-      document.getElementById('kpi-caik').textContent = formatDecimal(calc.caikProjected, 4);
-      document.getElementById('kpi-ch-int').textContent = `${calc.chIntegralizedDisc} h`;
-      document.getElementById('kpi-ch-rem').textContent = `${calc.chRemainingDisc} h`;
-      document.getElementById('kpi-cp').textContent = formatDecimal(calc.cpProjected, 4);
+      document.getElementById('kpi-cr').textContent = formatDecimal(calc.crProj, 4);
+      document.getElementById('kpi-caik').textContent = formatDecimal(calc.caikProj, 4);
+      document.getElementById('kpi-ch-int').textContent = calc.chIntDisc + ' h';
+      document.getElementById('kpi-ch-rem').textContent = calc.chRemDisc + ' h';
+      document.getElementById('kpi-cp').textContent = formatDecimal(calc.cpProj, 4);
 
-      document.getElementById('kpi-ch-int-sub').textContent =
-        `Base (${state.base.ch} h) + Aprovadas (${calc.chIntegralizedDisc - state.base.ch} h)`;
-      document.getElementById('kpi-ch-rem-sub').textContent =
-        `Meta de disciplinas: ${state.base.chRequired} h`;
+      document.getElementById('kpi-ch-int-sub').textContent = 'Base (' + state.base.ch + ' h) + Aprovadas (' + (calc.chIntDisc - state.base.ch) + ' h)';
+      document.getElementById('kpi-ch-rem-sub').textContent = 'Meta: ' + state.base.chRequired + ' h';
 
-      const caikPill = document.getElementById('pill-caik');
-      caikPill.className = calc.caikProjected >= 2.0 ? 'pill pill-ok' : 'pill pill-warn';
-      caikPill.textContent = calc.caikProjected >= 2.0 ? 'Meta OK (≥ 2,0000)' : 'Meta ≥ 2,0000';
+      var caikPill = document.getElementById('pill-caik');
+      caikPill.className = calc.caikProj >= 2.0 ? 'pill pill-ok' : 'pill pill-warn';
+      caikPill.textContent = calc.caikProj >= 2.0 ? 'Meta OK (≥ 2,0000)' : 'Meta ≥ 2,0000';
 
-      const cpPill = document.getElementById('pill-cp');
-      cpPill.className = calc.cpProjected >= 1.0 ? 'pill pill-ok' : 'pill pill-warn';
-      cpPill.textContent = calc.cpProjected >= 1.0 ? 'Concluído (1,0000)' : 'Meta 1,0000';
+      var cpPill = document.getElementById('pill-cp');
+      cpPill.className = calc.cpProj >= 1.0 ? 'pill pill-ok' : 'pill pill-warn';
+      cpPill.textContent = calc.cpProj >= 1.0 ? 'Concluído (1,0000)' : 'Meta 1,0000';
 
-      const pct2400 = Math.min(100, Math.round((calc.totalInt2400 / Math.max(1, calc.totalRequired2400)) * 100));
-      document.getElementById('total-2400-label').textContent =
-        `${pct2400}% (${calc.totalInt2400} h / ${calc.totalRequired2400} h)`;
-      document.getElementById('total-2400-bar').style.width = `${pct2400}%`;
+      var pct = Math.min(100, Math.round((calc.totalInt2400 / Math.max(1, calc.totalReq2400)) * 100));
+      document.getElementById('total-2400-label').textContent = pct + '% (' + calc.totalInt2400 + ' h / ' + calc.totalReq2400 + ' h)';
+      document.getElementById('total-2400-bar').style.width = pct + '%';
 
-      calc.perCourse.forEach(item => {
-        const chEl = document.getElementById(`row-ch-${item.id}`);
-        const ptsConceptEl = document.getElementById(`row-cpts-${item.id}`);
-        const weightedEl = document.getElementById(`row-wpts-${item.id}`);
-        if (chEl) chEl.textContent = `${item.ch} h`;
-        if (ptsConceptEl) ptsConceptEl.textContent = item.hasConcept ? String(item.conceptPts) : '—';
-        if (weightedEl) weightedEl.textContent = item.hasConcept ? formatDecimal(item.weightedPts, 1) : '—';
+      calc.perCourse.forEach(function (item) {
+        var chEl = document.getElementById('row-ch-' + item.id);
+        var valEl = document.getElementById('row-val-' + item.id);
+        var ptsEl = document.getElementById('row-pts-' + item.id);
+        if (chEl) chEl.textContent = item.ch + ' h';
+        if (valEl) valEl.textContent = item.hasConcept ? String(item.cVal) : '—';
+        if (ptsEl) ptsEl.textContent = item.hasConcept ? formatDecimal(item.wPts, 1) : '—';
       });
 
       renderCoursesFooter(calc);
       renderCategoryHoursTable(calc);
     }
 
-    /* ========================================================================
-       GRADE SUGGESTION (POST-HISTORY + POST-BCT COURSE + MAX 1 HUMAN/LIGHT)
-       ======================================================================== */
-    function suggestGradeForProfile() {
-      const existingCodes = new Set(state.courses.map(c => c.code.toUpperCase()));
-      const info = POST_BCT_MAP[state.profile.postBCT] || POST_BCT_MAP['Apenas BC&T'];
-
-      const candidatePool = [];
-      info.recommendedCodes.forEach(code => {
-        const hit = UFABC_CATALOG.find(item => item.code === code);
-        if (hit) candidatePool.push(hit);
-      });
-
-      const coreBCT = ['BCN0405-15', 'BCJ0203-15', 'BCK0103-15', 'BCS0002-15', 'BCN0406-15', 'MCTB001-17'];
-      coreBCT.forEach(code => {
-        const hit = UFABC_CATALOG.find(item => item.code === code);
-        if (hit && !candidatePool.some(p => p.code === hit.code)) {
-          candidatePool.push(hit);
-        }
-      });
-
-      const lightPool = UFABC_CATALOG.filter(item => HUMAN_OR_LIGHT_CODES.has(item.code));
-      const technicalPool = UFABC_CATALOG.filter(
-        item => !HUMAN_OR_LIGHT_CODES.has(item.code) && item.category !== 'EXT'
-      );
-
-      for (const item of [...technicalPool, ...lightPool]) {
-        if (!candidatePool.some(p => p.code === item.code)) {
-          candidatePool.push(item);
-        }
-      }
-
-      const calcNow = computeCalculations();
-      let neededCH = Math.max(0, state.base.chRequired - (state.base.ch + calcNow.simCHTotal));
-      if (neededCH === 0 && state.courses.length === 0) {
-        neededCH = 168;
-      }
-
-      const added = [];
-      let lightCount = state.courses.filter(c => HUMAN_OR_LIGHT_CODES.has(c.code)).length;
-      const maxLightTotal = Math.max(1, Math.ceil((neededCH / 48) * 0.25));
-
-      for (const item of candidatePool) {
-        if (neededCH <= 0) break;
-        if (existingCodes.has(item.code.toUpperCase())) continue;
-
-        const isLight = HUMAN_OR_LIGHT_CODES.has(item.code);
-        if (isLight && lightCount >= maxLightTotal) continue;
-
-        added.push({
-          id: `sug_${item.code}_${Date.now().toString(36)}_${added.length}`,
-          code: item.code,
-          name: item.name,
-          category: item.category,
-          credits: item.credits,
-          concept: '',
-          status: 'Planejada'
-        });
-
-        existingCodes.add(item.code.toUpperCase());
-        neededCH -= item.credits * 12;
-        if (isLight) lightCount += 1;
-      }
-
-      if (added.length === 0) {
-        showToast('Sua grade já cobre a carga horária planejada!');
-        return;
-      }
-
-      state.courses.push(...added);
-      saveState();
-      renderCoursesTable();
-      showToast(`${added.length} disciplina(s) sugerida(s) para ${state.profile.postBCT}.`);
-    }
-
-    /* ========================================================================
-       COURSES TABLE & CONSOLIDATED FOOTER
-       ======================================================================== */
+    /* ==========================================================================
+       ABA 2: TABELA DE DISCIPLINAS & FECHAMENTO CONSOLIDADO
+       ========================================================================== */
     function renderCoursesTable() {
-      const tbody = document.getElementById('courses-tbody');
-      const catFilter = document.getElementById('sim-filter-cat')?.value || 'ALL';
-
-      const visibleCourses =
-        catFilter === 'ALL' ? state.courses : state.courses.filter(c => c.category === catFilter);
-
-      if (visibleCourses.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="10" class="empty-msg">
-              Nenhuma disciplina exibida. Use <strong>Gerar / Sugerir Grade Pós-Histórico</strong>, adicione pelo <strong>Catálogo UFABC</strong> ou clique em <strong>+ Nova Linha</strong>.
-            </td>
-          </tr>
-        `;
+      var tbody = document.getElementById('courses-tbody');
+      if (state.courses.length === 0) {
+        tbody.innerHTML =
+          '<tr><td colspan="11" class="empty-msg">Nenhuma disciplina na grade ainda. Clique em <strong>Sugerir Grade do Curso</strong>, <strong>+ Adicionar Disciplina</strong> ou adicione pelo <strong>Catálogo UFABC</strong>.</td></tr>';
         recalculateAll();
         return;
       }
 
-      const conceptOptions = ['', '-', 'A', 'B', 'C', 'D', 'F', 'O', 'E'];
-      const statusOptions = ['Planejada', 'Cursando', 'Aprovada', 'Reprovada'];
-      const catOptions = ['OBR', 'OL', 'LIV', 'EXT'];
+      var concepts = ['-', 'A', 'B', 'C', 'D', 'F', 'O', 'E'];
+      var statuses = ['Aprovada', 'Matriculada', 'Planejada', 'Pendente', 'Reprovada'];
+      var cats = ['OBR', 'OL', 'LIV', 'EXT'];
 
-      tbody.innerHTML = visibleCourses
-        .map(course => {
-          const cOpts = conceptOptions
-            .map(opt => {
-              const label = opt === '' ? '(vazio)' : opt;
-              return `<option value="${opt}" ${course.concept === opt ? 'selected' : ''}>${label}</option>`;
-            })
-            .join('');
+      tbody.innerHTML = state.courses.map(function (c) {
+        var cOpts = concepts.map(function (opt) {
+          var sel = (c.concept === opt || (opt === '-' && !c.concept)) ? 'selected' : '';
+          return '<option value="' + opt + '" ' + sel + '>' + opt + '</option>';
+        }).join('');
 
-          const sOpts = statusOptions
-            .map(st => `<option value="${st}" ${course.status === st ? 'selected' : ''}>${st}</option>`)
-            .join('');
+        var sOpts = statuses.map(function (st) {
+          return '<option value="' + st + '" ' + (c.status === st ? 'selected' : '') + '>' + st + '</option>';
+        }).join('');
 
-          const catOpts = catOptions
-            .map(ct => `<option value="${ct}" ${course.category === ct ? 'selected' : ''}>${ct}</option>`)
-            .join('');
+        var catOpts = cats.map(function (ct) {
+          return '<option value="' + ct + '" ' + (c.category === ct ? 'selected' : '') + '>' + ct + '</option>';
+        }).join('');
 
-          const creditsNum = Math.max(0, Number(course.credits) || 0);
+        var cred = Math.max(0, Number(c.credits) || 0);
 
-          return `
-            <tr>
-              <td><strong>${escapeHTML(course.code)}</strong></td>
-              <td>${escapeHTML(course.name)}</td>
-              <td>
-                <select class="select select-compact" style="width:84px;" onchange="updateCourseField('${course.id}', 'category', this.value)">
-                  ${catOpts}
-                </select>
-              </td>
-              <td>
-                <input
-                  type="number"
-                  class="input input-compact"
-                  style="width:66px;"
-                  min="0"
-                  max="20"
-                  step="1"
-                  value="${creditsNum}"
-                  oninput="updateCourseField('${course.id}', 'credits', this.value)"
-                />
-              </td>
-              <td id="row-ch-${course.id}">${creditsNum * 12} h</td>
-              <td>
-                <select class="select select-compact" style="width:92px;" onchange="updateCourseField('${course.id}', 'concept', this.value)">
-                  ${cOpts}
-                </select>
-              </td>
-              <td id="row-cpts-${course.id}">—</td>
-              <td id="row-wpts-${course.id}">—</td>
-              <td>
-                <select class="select select-compact" style="width:116px;" onchange="updateCourseField('${course.id}', 'status', this.value)">
-                  ${sOpts}
-                </select>
-              </td>
-              <td>
-                <button type="button" class="btn btn-sm btn-danger" onclick="removeCourse('${course.id}')" title="Remover disciplina">✕</button>
-              </td>
-            </tr>
-          `;
-        })
-        .join('');
+        return '<tr>' +
+          '<td><input type="text" class="input input-compact" style="width:76px;" value="' + escapeHTML(c.quad || '2027.1') + '" oninput="updateCourse(\'' + c.id + '\',\'quad\',this.value)" /></td>' +
+          '<td><input type="text" class="input input-compact" style="width:96px;font-weight:700;" value="' + escapeHTML(c.code) + '" oninput="updateCourse(\'' + c.id + '\',\'code\',this.value)" /></td>' +
+          '<td><input type="text" class="input input-compact" style="min-width:170px;" value="' + escapeHTML(c.name) + '" oninput="updateCourse(\'' + c.id + '\',\'name\',this.value)" /></td>' +
+          '<td><select class="select select-compact" style="width:76px;" onchange="updateCourse(\'' + c.id + '\',\'category\',this.value)">' + catOpts + '</select></td>' +
+          '<td><input type="number" class="input input-compact" style="width:62px;" min="0" max="20" step="1" value="' + cred + '" oninput="updateCourse(\'' + c.id + '\',\'credits\',this.value)" /></td>' +
+          '<td id="row-ch-' + c.id + '">' + (cred * 12) + ' h</td>' +
+          '<td><select class="select select-compact" style="width:68px;" onchange="updateCourse(\'' + c.id + '\',\'concept\',this.value)">' + cOpts + '</select></td>' +
+          '<td id="row-val-' + c.id + '">—</td>' +
+          '<td id="row-pts-' + c.id + '">—</td>' +
+          '<td><select class="select select-compact" style="width:110px;" onchange="updateCourse(\'' + c.id + '\',\'status\',this.value)">' + sOpts + '</select></td>' +
+          '<td><button type="button" class="btn btn-sm btn-danger" onclick="removeCourse(\'' + c.id + '\')" title="Remover">✕</button></td>' +
+        '</tr>';
+      }).join('');
 
       recalculateAll();
     }
 
     function renderCoursesFooter(calc) {
-      const tfoot = document.getElementById('courses-tfoot');
-      const avgConcept =
-        calc.simCreditsWithConcept > 0 ? calc.simPointsTotal / calc.simCreditsWithConcept : 0;
+      var avg = calc.simCreditsWithConcept > 0 ? calc.simPointsTotal / calc.simCreditsWithConcept : 0;
+      var subCred = calc.simCreditsTotal + calc.complCred;
+      var subCH = calc.simCHTotal + calc.complCH;
+      var totalCred = state.base.credits + subCred;
+      var totalCH = state.base.ch + subCH;
 
-      const subtotalCredits = calc.simCreditsTotal + calc.complementaryCreditsNeeded;
-      const subtotalCH = calc.simCHTotal + calc.complementaryCHNeeded;
-      const totalGeralCredits = state.base.credits + subtotalCredits;
-      const totalGeralCH = state.base.ch + subtotalCH;
-
-      tfoot.innerHTML = `
-        <tr class="summary-row">
-          <td colspan="3">TOTAL PLANEJADO (${state.courses.length} ${state.courses.length === 1 ? 'disciplina' : 'disciplinas'})</td>
-          <td>${calc.simCreditsTotal}</td>
-          <td>${calc.simCHTotal} h</td>
-          <td>Média: ${formatDecimal(avgConcept, 2)}</td>
-          <td>—</td>
-          <td>${formatDecimal(calc.simPointsTotal, 1)}</td>
-          <td>${calc.approvedCount} aprov.</td>
-          <td></td>
-        </tr>
-        <tr class="summary-row">
-          <td>OPT/LIV-COMPL</td>
-          <td>Complementação Automática para ${state.base.chRequired} h em Disciplinas</td>
-          <td><span class="badge badge-LIV">OL/LIV</span></td>
-          <td>${calc.complementaryCreditsNeeded}</td>
-          <td>${calc.complementaryCHNeeded} h</td>
-          <td>—</td>
-          <td>—</td>
-          <td>—</td>
-          <td>${calc.complementaryCHNeeded === 0 ? 'Atingido' : 'Complemento'}</td>
-          <td></td>
-        </tr>
-        <tr class="summary-row">
-          <td colspan="3">SUBTOTAL PLANEJADO (Grade + Complementação)</td>
-          <td>${subtotalCredits}</td>
-          <td>${subtotalCH} h</td>
-          <td colspan="2">CP Proj.: ${formatDecimal(calc.cpProjected, 4)}</td>
-          <td colspan="3">CR Proj.: ${formatDecimal(calc.crProjected, 4)}</td>
-        </tr>
-        <tr class="closing-highlight">
-          <td colspan="3">TOTAL GERAL (Base Histórica + Subtotal Planejado)</td>
-          <td>${totalGeralCredits}</td>
-          <td>${totalGeralCH} h</td>
-          <td colspan="2">CAIK: ${formatDecimal(calc.caikProjected, 4)}</td>
-          <td colspan="3">Faltante: ${calc.chRemainingDisc} h</td>
-        </tr>
-      `;
+      document.getElementById('courses-tfoot').innerHTML =
+        '<tr class="summary-row">' +
+          '<td colspan="4">TOTAL PLANEJADO (' + state.courses.length + ' disciplina(s))</td>' +
+          '<td>' + calc.simCreditsTotal + '</td>' +
+          '<td>' + calc.simCHTotal + ' h</td>' +
+          '<td colspan="2">Média: ' + formatDecimal(avg, 2) + '</td>' +
+          '<td>' + formatDecimal(calc.simPointsTotal, 1) + '</td>' +
+          '<td colspan="2">' + calc.approvedCount + ' aprov.</td>' +
+        '</tr>' +
+        '<tr class="summary-row">' +
+          '<td colspan="3">OPT/LIV-COMPL — Complementação Automática para ' + state.base.chRequired + ' h</td>' +
+          '<td><span class="badge badge-LIV">OL/LIV</span></td>' +
+          '<td>' + calc.complCred + '</td>' +
+          '<td>' + calc.complCH + ' h</td>' +
+          '<td colspan="5">' + (calc.complCH === 0 ? 'Meta de disciplinas atingida' : 'Saldo complementar') + '</td>' +
+        '</tr>' +
+        '<tr class="summary-row">' +
+          '<td colspan="4">SUBTOTAL PLANEJADO</td>' +
+          '<td>' + subCred + '</td>' +
+          '<td>' + subCH + ' h</td>' +
+          '<td colspan="5">CP Proj.: ' + formatDecimal(calc.cpProj, 4) + ' &nbsp;|&nbsp; CR Proj.: ' + formatDecimal(calc.crProj, 4) + '</td>' +
+        '</tr>' +
+        '<tr class="closing-highlight">' +
+          '<td colspan="4">TOTAL GERAL</td>' +
+          '<td>' + totalCred + '</td>' +
+          '<td>' + totalCH + ' h</td>' +
+          '<td colspan="5">CAIK Proj.: ' + formatDecimal(calc.caikProj, 4) + ' &nbsp;|&nbsp; Faltante: ' + calc.chRemDisc + ' h</td>' +
+        '</tr>';
     }
 
     function addBlankCourseRow() {
       state.courses.push({
-        id: `row_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`,
-        code: 'NOVO-00',
+        id: 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+        quad: '2027.1',
+        code: 'NOVA-00',
         name: 'Nova Disciplina',
         category: 'LIV',
         credits: 4,
-        concept: '',
+        concept: '-',
         status: 'Planejada'
       });
       saveState();
       renderCoursesTable();
-      showToast('Nova linha adicionada à grade.');
+      showToast('Nova disciplina adicionada!');
     }
 
-    function updateCourseField(id, field, value) {
-      const course = state.courses.find(c => c.id === id);
-      if (!course) return;
+    function suggestGradeForCourse() {
+      var info = POST_BCT_MAP[state.profile.postBCT] || POST_BCT_MAP['Apenas BC&T'];
+      var existing = {};
+      state.courses.forEach(function (c) { existing[c.code.toUpperCase()] = true; });
+      var added = 0;
+
+      info.recommendedCodes.forEach(function (code) {
+        if (existing[code.toUpperCase()]) return;
+        var found = null;
+        for (var i = 0; i < UFABC_CATALOG.length; i++) {
+          if (UFABC_CATALOG[i].code === code) { found = UFABC_CATALOG[i]; break; }
+        }
+        if (found) {
+          state.courses.push({
+            id: 's_' + Date.now().toString(36) + '_' + added + '_' + Math.random().toString(36).slice(2, 4),
+            quad: '2027.1',
+            code: found.code,
+            name: found.name,
+            category: found.category,
+            credits: found.credits,
+            concept: '-',
+            status: 'Planejada'
+          });
+          existing[code.toUpperCase()] = true;
+          added++;
+        }
+      });
+
+      saveState();
+      renderCoursesTable();
+      showToast(added > 0 ? (added + ' disciplina(s) sugerida(s) para ' + state.profile.postBCT + '!') : 'As disciplinas recomendadas já estão na grade.');
+    }
+
+    function updateCourse(id, field, val) {
+      var c = null;
+      for (var i = 0; i < state.courses.length; i++) {
+        if (state.courses[i].id === id) { c = state.courses[i]; break; }
+      }
+      if (!c) return;
 
       if (field === 'credits') {
-        course.credits = Math.max(0, Number(value) || 0);
-        saveState();
-        recalculateAll();
-        return;
-      }
-
-      if (field === 'concept') {
-        course.concept = value;
-        if (APPROVED_SET.has(value) && course.status !== 'Aprovada') {
-          course.status = 'Aprovada';
+        c.credits = Math.max(0, Number(val) || 0);
+      } else if (field === 'concept') {
+        c.concept = val;
+        if (APPROVED_CONCEPTS[val] && c.status !== 'Aprovada') {
+          c.status = 'Aprovada';
           saveState();
           renderCoursesTable();
           return;
         }
-        if (FAILED_SET.has(value) && course.status === 'Aprovada') {
-          course.status = 'Reprovada';
-          saveState();
-          renderCoursesTable();
-          return;
-        }
-        saveState();
-        recalculateAll();
-        return;
+      } else {
+        c[field] = val;
       }
-
-      if (field === 'status') {
-        course.status = value;
-        saveState();
-        recalculateAll();
-        return;
-      }
-
-      if (field === 'category') {
-        course.category = value;
-        saveState();
-        recalculateAll();
-      }
+      saveState();
+      recalculateAll();
     }
 
     function removeCourse(id) {
-      state.courses = state.courses.filter(c => c.id !== id);
+      state.courses = state.courses.filter(function (c) { return c.id !== id; });
       saveState();
       renderCoursesTable();
       showToast('Disciplina removida.');
@@ -1715,244 +1880,58 @@
       showToast('Grade limpa.');
     }
 
-    /* ========================================================================
-       CATEGORY HOURS TABLE (OBR, OL, LIV, EXT, ATC)
-       ======================================================================== */
+    /* ==========================================================================
+       ABA 3: HORAS FALTANTES
+       ========================================================================== */
     function renderCategoryHoursTable(calc) {
-      const tbody = document.getElementById('category-hours-tbody');
-      const tfoot = document.getElementById('category-hours-tfoot');
+      document.getElementById('category-hours-tbody').innerHTML = calc.catRows.map(function (r) {
+        var pct = Math.min(100, Math.round((r.intH / Math.max(1, r.required)) * 100));
+        var extraCell = r.isManual
+          ? '<input type="number" class="input input-compact" style="width:90px;" min="0" step="1" value="' + r.addedH + '" oninput="updateManualHours(\'' + r.key + '\',this.value)" />'
+          : '<strong>+' + r.addedH + ' h</strong>';
+        var missStyle = r.missingH === 0 ? 'color:var(--ok-text);font-weight:800;' : 'font-weight:800;';
 
-      tbody.innerHTML = calc.categoryRows
-        .map(row => {
-          const pct = Math.min(100, Math.round((row.integralizedH / Math.max(1, row.required)) * 100));
-          const addedCell = row.isManual
-            ? `<input
-                 type="number"
-                 class="input input-compact"
-                 style="width:92px;"
-                 min="0"
-                 step="1"
-                 value="${row.addedH}"
-                 oninput="updateManualCategoryHours('${row.key}', this.value)"
-               />`
-            : `<strong>+${row.addedH} h</strong>`;
+        return '<tr>' +
+          '<td><span class="badge badge-' + r.key + '">' + r.key + '</span></td>' +
+          '<td><div>' + escapeHTML(r.label) + '</div><div class="mini-bar-bg"><div class="mini-bar-fill" style="width:' + pct + '%;"></div></div></td>' +
+          '<td>' + r.required + ' h</td>' +
+          '<td>' + r.baseH + ' h</td>' +
+          '<td>' + extraCell + '</td>' +
+          '<td><strong>' + r.intH + ' h</strong> (' + pct + '%)</td>' +
+          '<td style="' + missStyle + '">' + r.missingH + ' h</td>' +
+        '</tr>';
+      }).join('');
 
-          const missingStyle = row.missingH === 0 ? 'color: var(--ok-text); font-weight: 800;' : 'font-weight: 800;';
-
-          return `
-            <tr>
-              <td><span class="badge badge-${row.key}">${row.key}</span></td>
-              <td>
-                <div>${escapeHTML(row.label)}</div>
-                <div style="margin-top:5px; width:160px; height:6px; border-radius:999px; background:#1B0E32; overflow:hidden;">
-                  <div style="width:${pct}%; height:100%; background:linear-gradient(90deg, var(--accent-violet), var(--accent-magenta));"></div>
-                </div>
-              </td>
-              <td>${row.required} h</td>
-              <td>${row.baseH} h</td>
-              <td>${addedCell}</td>
-              <td><strong>${row.integralizedH} h</strong> (${pct}%)</td>
-              <td style="${missingStyle}">${row.missingH} h</td>
-            </tr>
-          `;
-        })
-        .join('');
-
-      tfoot.innerHTML = `
-        <tr class="closing-highlight">
-          <td colspan="2">Total Curricular BC&amp;T</td>
-          <td>${calc.totalRequired2400} h</td>
-          <td>${calc.totalBase2400} h</td>
-          <td>+${calc.totalAdded2400} h</td>
-          <td>${calc.totalInt2400} h</td>
-          <td>${calc.totalMissing2400} h</td>
-        </tr>
-      `;
+      document.getElementById('category-hours-tfoot').innerHTML =
+        '<tr class="closing-highlight">' +
+          '<td colspan="2">Total Geral BC&amp;T</td>' +
+          '<td>' + calc.totalReq2400 + ' h</td>' +
+          '<td>' + calc.totalBase2400 + ' h</td>' +
+          '<td>+' + calc.totalAdd2400 + ' h</td>' +
+          '<td>' + calc.totalInt2400 + ' h</td>' +
+          '<td>' + calc.totalMiss2400 + ' h</td>' +
+        '</tr>';
     }
 
-    function updateManualCategoryHours(catKey, rawVal) {
-      const val = Math.max(0, Number(rawVal) || 0);
-      state.categoryManual[catKey] = val;
+    function updateManualHours(key, val) {
+      state.manualHours[key] = Math.max(0, Number(val) || 0);
       saveState();
       recalculateAll();
     }
 
-    /* ========================================================================
-       CATALOG & CUSTOM COURSE
-       ======================================================================== */
+    /* ==========================================================================
+       ABA 4: CATÁLOGO UFABC
+       ========================================================================== */
     function renderCatalog() {
-      const query = document.getElementById('filter-search').value.trim().toLowerCase();
-      const catFilter = document.getElementById('filter-cat').value;
-      const areaFilter = document.getElementById('filter-area').value;
+      var q = document.getElementById('filter-search').value.trim().toLowerCase();
+      var cat = document.getElementById('filter-cat').value;
+      var area = document.getElementById('filter-area').value;
 
-      const matches = UFABC_CATALOG.filter(item => {
-        const matchText =
-          !query ||
-          item.code.toLowerCase().includes(query) ||
-          item.name.toLowerCase().includes(query) ||
-          item.area.toLowerCase().includes(query);
-        const matchCat = catFilter === 'ALL' || item.category === catFilter;
-        const matchArea = areaFilter === 'ALL' || item.area === areaFilter;
-        return matchText && matchCat && matchArea;
+      var list = UFABC_CATALOG.filter(function (item) {
+        var okText = !q || item.code.toLowerCase().indexOf(q) !== -1 || item.name.toLowerCase().indexOf(q) !== -1 || item.area.toLowerCase().indexOf(q) !== -1;
+        var okCat = cat === 'ALL' || item.category === cat;
+        var okArea = area === 'ALL' || item.area === area;
+        return okText && okCat && okArea;
       });
 
-      document.getElementById('catalog-results-label').textContent =
-        `${matches.length} ${matches.length === 1 ? 'disciplina' : 'disciplinas'}`;
-
-      const tbody = document.getElementById('catalog-tbody');
-      if (matches.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="8" class="empty-msg">Nenhuma disciplina encontrada com os filtros selecionados.</td>
-          </tr>
-        `;
-        return;
-      }
-
-      tbody.innerHTML = matches
-        .map(
-          item => `
-          <tr>
-            <td><strong>${escapeHTML(item.code)}</strong></td>
-            <td>${escapeHTML(item.name)}</td>
-            <td>${escapeHTML(item.tpi)}</td>
-            <td>${item.credits}</td>
-            <td>${item.credits * 12} h</td>
-            <td><span class="badge badge-${escapeHTML(item.category)}">${escapeHTML(item.category)}</span></td>
-            <td>${escapeHTML(item.area)}</td>
-            <td>
-              <button
-                type="button"
-                class="btn btn-sm btn-primary"
-                onclick="addCatalogCourse('${escapeHTML(item.code)}', '${escapeHTML(item.name)}', ${item.credits}, '${escapeHTML(item.category)}')"
-              >
-                + Adicionar à Grade
-              </button>
-            </td>
-          </tr>
-        `
-        )
-        .join('');
-    }
-
-    function resetCatalogFilters() {
-      document.getElementById('filter-search').value = '';
-      document.getElementById('filter-cat').value = 'ALL';
-      document.getElementById('filter-area').value = 'ALL';
-      renderCatalog();
-    }
-
-    function addCatalogCourse(code, name, credits, category) {
-      state.courses.push({
-        id: 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
-        code,
-        name,
-        category,
-        credits: Number(credits) || 0,
-        concept: '',
-        status: 'Planejada'
-      });
-      saveState();
-      renderCoursesTable();
-      showToast(`"${name}" adicionada à grade.`);
-    }
-
-    function handleAddCustomCourse(event) {
-      event.preventDefault();
-      const code = document.getElementById('new-code').value.trim().toUpperCase();
-      const name = document.getElementById('new-name').value.trim();
-      const credits = Math.max(0, Number(document.getElementById('new-credits').value) || 0);
-      const category = document.getElementById('new-cat').value;
-      const concept = document.getElementById('new-concept').value;
-
-      if (!code || !name) return;
-
-      const status = APPROVED_SET.has(concept)
-        ? 'Aprovada'
-        : FAILED_SET.has(concept)
-        ? 'Reprovada'
-        : 'Planejada';
-
-      state.courses.push({
-        id: 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
-        code,
-        name,
-        category,
-        credits,
-        concept,
-        status
-      });
-
-      saveState();
-      renderCoursesTable();
-      event.target.reset();
-      document.getElementById('new-credits').value = '4';
-      showToast(`Disciplina "${name}" adicionada!`);
-    }
-
-    /* ========================================================================
-       EXPORT / IMPORT JSON & RESET
-       ======================================================================== */
-    function exportStateJSON() {
-      const payload = {
-        app: 'Simulador UFABC — Início, Histórico & Simulador CR/CAIK',
-        exportedAt: new Date().toISOString(),
-        ...state
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      const slug = (state.profile.name || 'estudante').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
-      link.download = `simulador-ufabc-${slug || 'dados'}.json`;
-      link.click();
-      URL.revokeObjectURL(url);
-      showToast('JSON exportado com sucesso.');
-    }
-
-    function importStateJSON(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || '{}'));
-          state = sanitizeState(parsed);
-          saveState();
-          syncBaseInputs();
-          syncBanner();
-          renderPostBCTMap();
-          renderCoursesTable();
-          showToast('Dados JSON importados!');
-        } catch (err) {
-          console.error('Erro ao importar JSON:', err);
-          showToast('Arquivo JSON inválido.');
-        } finally {
-          event.target.value = '';
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function resetToDefault() {
-      state = getDefaultState();
-      saveState();
-      syncBaseInputs();
-      syncBanner();
-      renderPostBCTMap();
-      renderCoursesTable();
-      renderCatalog();
-      showToast('Dados resetados para um novo perfil.');
-    }
-
-    /* ========================================================================
-       INITIAL BOOTSTRAP
-       ======================================================================== */
-    syncBaseInputs();
-    syncBanner();
-    renderPostBCTMap();
-    renderCoursesTable();
-    renderCatalog();
-  </script>
-</body>
-</html>
+      document.getElementById('catalog-count
